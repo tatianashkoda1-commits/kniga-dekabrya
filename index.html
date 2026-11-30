@@ -261,7 +261,7 @@ a.row.live{text-decoration:none}
   var CH=[
     {title:'Записка',sub:'Проверь свою кухню',open:true,act:'list'},
     {title:'Часть первая',sub:'Новый год у тебя',url:'glava-1/',open:true,when:'29 ноября, после эфира'},
-    {title:'Часть вторая',when:'2 декабря'},
+    {title:'Часть вторая',sub:'Без добычи',url:'glava-2/',openAt:'2026-12-02T00:00:00+03:00',when:'2 декабря'},
     {title:'Часть третья',when:'6 декабря'},
     {title:'Часть четвёртая',when:'9 декабря'},
     {title:'Часть пятая',when:'13 декабря'},
@@ -271,6 +271,8 @@ a.row.live{text-decoration:none}
     {title:'Финал',when:'когда откроются все восемь',finale:true}
   ];
   // ряды гирлянды: y — высота крепления (в % от высоты), sag — провис
+  // глава открыта, если open:true или наступила дата openAt
+  function isOpen(c){return !!c.open||(!!c.openAt&&Date.now()>=Date.parse(c.openAt))}
   var ROWS=[{y:24,sag:0,n:3},{y:43,sag:0,n:3},{y:62,sag:0,n:3},{y:80,sag:0,n:1}];
   var ROMAN=['','I','II','III','IV','V','VI','VII','VIII'];
   function renderChapters(){
@@ -286,7 +288,7 @@ a.row.live{text-decoration:none}
       for(var e=0;e<r.n;e++){
         var c=CH[k];if(!c)break;
         var t=r.n===1?.5:[.165,.5,.835][e],x=x0+(x1-x0)*t,y=(1-t)*(1-t)*r.y+2*(1-t)*t*(r.y+r.sag*2)+t*t*r.y;
-        var open=!!c.open,img=open?'advent-otkryt.webp':'advent-zakryt.webp';
+        var open=isOpen(c),img=open?'advent-otkryt.webp':'advent-zakryt.webp';
         var cls='env'+(open?' open':'')+(c.finale?' finale':'');
         var isNext=!open&&!c.finale&&!html.match(/ next/);if(isNext)cls+=' next';
         var sealY=open?'78%':'67.5%';
@@ -298,7 +300,7 @@ a.row.live{text-decoration:none}
     });
     svg.innerHTML=sv;envs.innerHTML=html;
     envs.querySelectorAll('.env').forEach(function(b){b.onclick=function(){var c=CH[+b.dataset.i];
-      if(c.open){if(c.act==='list')openList();else if(c.url)location.href=c.url;return}
+      if(isOpen(c)){if(c.act==='list')openList();else if(c.url)location.href=c.url;return}
       var t=$('#atip');t.textContent=c.title+' — '+(c.finale?c.when:'откроется '+c.when);t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2200)}});
   }
   function swap(from,to){var a=$(from),b=$(to);a.classList.add('off');b.classList.remove('hidden');

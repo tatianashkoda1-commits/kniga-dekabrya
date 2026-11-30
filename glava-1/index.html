@@ -335,7 +335,7 @@ var STORY={
 
  fin:{table:true,who:'Шеф',text:['Урок первого декабря. Не опаздывать!'],next:'fin2'},
  fin2:{img:'img/yaico.webp',mode:'top',lens:true,who:K,text:['Смотри! На яйце что-то написано… Дай-ка лупу.','Совсем мелко: <em>«Ты справишься».</em> Кто же это пишет?..'],next:'end'},
- end:{table:true,end:true,html:'<div style="font-family:Cormorant Garamond,serif;font-weight:700;font-size:26px;color:#E9C98E;text-align:center">Первый урок — 1 декабря<br>Часть вторая — 2 декабря</div><button class="btn" id="openlist" style="margin-top:10px;text-align:center">🧺 Мой список продуктов</button><a class="btn" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="https://xplanet.club/chat/tema-lenivaya-hozyayka" target="_blank" rel="noopener">💬 Обсудить в чате темы</a><button class="btn" id="savelink" style="margin-top:8px;text-align:center">🔗 Сохранить прогресс ссылкой</button><a class="btn" id="tobook" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="#">📖 К оглавлению книги</a><div style="text-align:center;color:#BFAFA3;font-size:14px;margin-top:4px">Ленивая хозяйка 2.0 · Клуб Планета X</div>'}
+ end:{table:true,end:true,html:'<div style="font-family:Cormorant Garamond,serif;font-weight:700;font-size:26px;color:#E9C98E;text-align:center">Урок — 1 декабря · тарифы ПРО и Тема<br>Часть вторая — 2 декабря</div><button class="btn" id="openlist" style="margin-top:10px;text-align:center">🧺 Мой список продуктов</button><a class="btn" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="https://xplanet.club/chat/tema-lenivaya-hozyayka" target="_blank" rel="noopener">💬 Обсудить в чате темы</a><button class="btn" id="savelink" style="margin-top:8px;text-align:center">🔗 Сохранить прогресс ссылкой</button><a class="btn" id="tobook" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="#">📖 К оглавлению книги</a><div style="text-align:center;color:#BFAFA3;font-size:14px;margin-top:4px">Ленивая хозяйка 2.0 · Клуб Планета X</div>'}
 };
 
 
@@ -513,7 +513,7 @@ function render(){
     setTimeout(function(){try{f.focus()}catch(e){}},300);
     f.onkeydown=function(e){if(e.key==='Enter')ok.click()};
     ok.onclick=function(){var v=f.value.trim();if(!v){toast(c.input.key==='name'?'Напиши имя':'Напиши хоть что-нибудь');return}
-      if(c.input.key==='name')S.name=v.charAt(0).toUpperCase()+v.slice(1);else{S.guess[c.input.key]=v;toast('Сдано! Ответ — 1 декабря')}
+      if(c.input.key==='name')S.name=v.charAt(0).toUpperCase()+v.slice(1);else{S.guess[c.input.key]=v;toast('Сдано! Ответ — в день урока')}
       save();go(c.next)}}
   var ag=$('again');if(ag)ag.onclick=restart;
   var ol=$('openlist');if(ol)ol.onclick=function(){go('list1')};
@@ -571,7 +571,7 @@ function restart(){hist=[];curId=null;var keepName=S.name;S={name:keepName,scene
 $('restart').onclick=function(){if(confirm('Начать пролог сначала? Твоя догадка сохранится.'))restart()};
 
 /* ======================= 4. ДОБЫЧА ПРОДУКТОВ ======================= */
-var LIST1={title:'Продукты к 1 декабря',sub:'на 4 порции',items:[
+var LIST1={title:'Продукты к уроку 1 декабря',sub:'на 4 порции',items:[
  ['Мясо одним куском на выбор','800 г','свиная шея (как в уроке), баранья или говяжья лопатка'],
  ['Картофель','1 кг'],['Репчатый лук','2 крупные луковицы (~300 г)'],
  ['Бульон мясной или овощной','400–500 мл'],['Чеснок','4 зубчика'],['Сливочное масло','40 г'],
@@ -694,7 +694,7 @@ function listScene(c){
   S.list1=true;save();sfx('sfx-chime',.6);
   shell('<div class="plist"><div class="pk">Список покупок</div><h3>'+LIST1.title+'</h3><div class="ps">'+LIST1.sub+'</div><ul>'+
    LIST1.items.map(function(i){return '<li><b>'+i[0]+'</b> — '+i[1]+(i[2]?'<small>'+i[2]+'</small>':'')+'</li>'}).join('')+
-   '</ul><div class="pn">Точные граммовки и все шаги — в уроке 1 декабря.</div></div>'+
+   '</ul><div class="pn">Точные граммовки и все шаги — в уроке 1 декабря (тарифы ПРО и Тема).</div></div>'+
    '<button class="btn main" id="psave">Сохранить картинкой</button><button class="btn" id="pcopy" style="margin-top:8px;text-align:center">Скопировать текстом</button><button class="btn" id="pnext" style="margin-top:8px;text-align:center">Дальше ▸</button>');
   $('pnext').onclick=function(){go(S.done?'end':c.next)};
   var txt=LIST1.title+' ('+LIST1.sub+'):\n'+LIST1.items.map(function(i){return '— '+i[0]+' — '+i[1]+(i[2]?' ('+i[2]+')':'')}).join('\n');
