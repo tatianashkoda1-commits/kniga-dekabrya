@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ленивая хозяйка 2.0 — Часть третья</title>
+<meta name="description" content="Ленивая хозяйка 2.0 — Книга декабря. Часть третья.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Caveat:wght@600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0E0B12;--ember:#E85D3A;--glow:#FF8A4C;--gold:#E9C98E;--paper:#F3E6CC;--ink:#3A1E0E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--night);color:#F6EEE4;font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+.stage{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;background:#000}
+.bg{position:absolute;left:0;right:0;top:0;bottom:calc(var(--ph,200px) - 40px);background-size:cover;background-position:center 30%;transition:opacity .8s,filter .6s;opacity:0}
+.bg.top{bottom:0}
+.bg:not(.top){background-size:contain;background-repeat:no-repeat;background-position:center bottom}
+#vid{position:absolute;left:0;right:0;top:0;bottom:calc(var(--ph,200px) - 40px);width:100%;height:calc(100% - var(--ph,200px) + 40px);object-fit:contain;object-position:center bottom;opacity:0;transition:opacity .5s;pointer-events:none}
+#vid.on{opacity:1}
+#vid.top{bottom:auto;height:auto;object-fit:fill;object-position:center top}
+.stage.cardmode #vid{filter:blur(7px) brightness(.5)}
+.bgblur{position:absolute;left:0;right:0;top:0;bottom:calc(var(--ph,200px) - 40px);background-size:cover;background-position:center;filter:blur(22px) brightness(.55);transform:scale(1.15);transition:background-image .8s}
+.stage.cardmode .bg{filter:blur(7px) brightness(.5);bottom:0}
+.bg.on{opacity:1}
+.bg.contain{background-size:contain;background-repeat:no-repeat;background-position:center 12%;background-color:#1a1218}
+.bg.top{background-size:100% auto;background-repeat:no-repeat;background-position:center top;background-color:#140e10}
+.shade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--ph,200px) + 70px);background:linear-gradient(to top,rgba(10,7,12,.96) 38%,rgba(10,7,12,.7) 65%,transparent);pointer-events:none}
+.panel{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));z-index:3}
+.who{display:inline-block;font:800 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--night);background:var(--gold);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.who.hero{background:#E8833A;color:#fff}
+.who.boss{background:#BFE3F2;color:#173B4F;box-shadow:0 0 10px rgba(191,227,242,.45)}
+.who.chef{background:#2F5D46;color:#F4EFD8;border:1px solid #6E9B7F}
+.who.coll{background:#F2B8C6;color:#5A1E2E}
+.txt{font-size:17.5px;line-height:1.5;min-height:3em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.txt em{color:var(--gold);font-style:normal}
+.back{position:absolute;right:14px;top:-34px;background:rgba(14,11,18,.6);border:1px solid rgba(233,201,142,.35);color:#E9DCCD;border-radius:999px;padding:5px 12px;font:600 13px Inter,sans-serif;cursor:pointer;z-index:4}
+.tap{margin-top:10px;font-size:12.5px;color:#BFAFA3;text-align:right;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.choices{display:grid;gap:9px;margin-top:12px}
+.btn{display:block;width:100%;text-align:left;border:1.5px solid rgba(233,201,142,.45);background:rgba(30,22,28,.82);color:#F6EEE4;border-radius:14px;padding:13px 15px;font:600 15.5px Inter,sans-serif;cursor:pointer}
+.btn:active{transform:scale(.99)}
+.btn.main{background:var(--ember);border-color:var(--ember);text-align:center;font-weight:800;box-shadow:0 8px 22px rgba(232,93,58,.35)}
+input.field{width:100%;border:1.5px solid rgba(233,201,142,.55);background:rgba(20,14,18,.9);color:#fff;border-radius:14px;padding:14px 15px;font:600 17px Inter,sans-serif;margin-top:12px;outline:none}
+input.field:focus{border-color:var(--glow)}
+.click{position:absolute;inset:0;z-index:2;cursor:pointer}
+
+/* выжженное */
+.burn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;background:radial-gradient(ellipse at 50% 60%,#2A140C,#0A0608 70%);z-index:4}
+.burn p{font-family:Caveat,cursive;font-weight:700;font-size:clamp(30px,9vw,42px);line-height:1.15;color:#FF9A5C;margin:0 0 12px;text-shadow:0 0 12px rgba(255,120,50,.9),0 0 30px rgba(232,93,58,.6)}
+.c{opacity:0;display:inline-block}
+.c.on{animation:burnin .8s ease forwards}
+@keyframes burnin{0%{opacity:0;color:#fff;filter:blur(4px)}40%{opacity:1;color:#FFE0B0}100%{opacity:1;filter:none}}
+.pre{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:clamp(18px,5.5vw,24px);letter-spacing:.06em;color:#CDB89A;margin:0 0 26px;opacity:0;transition:opacity 1.4s}
+.pre.on{opacity:.85}
+.slam{animation:slam .6s ease forwards}
+@keyframes slam{0%{transform:scale(1)}30%{transform:scale(1.04)}100%{transform:scale(.2);opacity:0}}
+
+/* карточки-экраны */
+.card{position:absolute;left:16px;right:16px;top:9%;z-index:2;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.chat{background:#E9E4DD;color:#222;padding:0 0 12px}
+.chat .top{background:#5B7FA6;color:#fff;padding:12px 16px;font-weight:700;font-size:15px}
+.chat .top small{display:block;font-weight:500;opacity:.8;font-size:12px}
+.msg{margin:10px 12px 0;max-width:82%;background:#fff;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:15px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg b{display:block;font-size:12.5px;color:#C0546A}
+.msg .pic{margin-top:6px;height:110px;border-radius:10px;background:linear-gradient(135deg,#F7D9A8,#E9A86A);display:flex;align-items:center;justify-content:center;font-size:44px}
+.msg small{display:block;text-align:right;color:#999;font-size:11px}
+.shop{background:#fff;color:#222;padding:16px}
+.shop .logo{font-weight:800;color:#E85D3A;font-size:14px;letter-spacing:.06em}
+.shop h3{margin:10px 0 4px;font-size:19px}
+.shop .img{height:150px;border-radius:14px;background:radial-gradient(circle at 30% 40%,#F2C77E 0 18%,transparent 19%),radial-gradient(circle at 65% 55%,#D9763E 0 16%,transparent 17%),radial-gradient(circle at 45% 70%,#8FB36A 0 14%,transparent 15%),linear-gradient(135deg,#3B2A22,#1F1612);margin:10px 0}
+.shop .price{font-size:30px;font-weight:800;color:#C83A1E}
+.shop .sub{color:#777;font-size:13px}
+.search{background:#fff;color:#222;padding:14px}
+.search .bar{border:1.5px solid #ddd;border-radius:999px;padding:9px 14px;font-size:14px;color:#444}
+.res{display:flex;gap:10px;align-items:center;border-bottom:1px solid #eee;padding:10px 2px}
+.res .ic{flex:0 0 48px;height:48px;border-radius:10px;background:#EDEFF2;display:flex;align-items:center;justify-content:center;font-size:24px}
+.res b{display:block;font-size:14.5px}
+.res span{color:#C83A1E;font-weight:800;font-size:15px}
+.note{background:var(--paper);color:var(--ink);padding:22px 20px;border-radius:6px;transform:rotate(-1.5deg);
+  box-shadow:inset 0 0 22px 6px rgba(80,40,15,.45),0 20px 50px rgba(0,0,0,.6)}
+.note p{font-family:Caveat,cursive;font-weight:700;font-size:27px;line-height:1.2;margin:0}
+.note small{display:block;font-style:italic;color:#6B4A33;margin-top:10px;font-size:14px}
+.note .verso{margin-top:14px;font-family:Caveat,cursive;font-size:22px;color:#8A3A1A}
+
+/* стол */
+.table{position:absolute;left:0;right:0;top:0;aspect-ratio:768/1376}
+.lensbox{position:absolute;left:0;right:0;top:0;aspect-ratio:768/1344;pointer-events:none}
+.lenstxt{position:absolute;left:44.3%;top:35%;transform:translate(-50%,-50%) rotate(-9deg);font-family:Caveat,cursive;font-weight:700;font-size:clamp(18px,6.2vw,32px);color:#2F4A1C;white-space:nowrap;opacity:.12;filter:blur(3px);transition:opacity 1.6s,filter 1.6s;text-shadow:0 0 1px rgba(255,255,230,.4)}
+.lenstxt.on{opacity:.88;filter:blur(0)}
+.place{position:absolute;transform:translate(-50%,-50%);cursor:default}
+.place img{width:100%;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.place .q{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:700 clamp(14px,4.4vw,22px) "Cormorant Garamond",serif;color:#B48A55;opacity:.9}
+.place.cur .q{color:var(--ember);animation:pulse 1.6s infinite}
+.place .g{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font:700 11px Inter,sans-serif;background:rgba(14,11,18,.85);color:var(--gold);border-radius:8px;padding:2px 7px}
+.counter{position:absolute;left:12px;right:84px;white-space:nowrap;font-size:12px!important;top:calc(env(safe-area-inset-top) + 10px);text-align:left;z-index:3;font:700 13px Inter,sans-serif;color:#fff;text-shadow:0 1px 4px #000}
+.counter b{color:var(--gold)}
+
+.game{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 86px) 16px 24px;z-index:4}
+.gt{background:rgba(14,11,18,.82);border:1px solid rgba(233,201,142,.3);border-radius:16px;padding:12px 14px;font-size:15px}
+.gt ol{margin:8px 0 6px;padding-left:20px}.gt li{margin:3px 0}.gt small{color:#BFAFA3}
+.gt .who{margin-bottom:6px}
+.cab{margin:12px 0 8px;background:linear-gradient(#6B4A33,#4A3222);border-radius:14px;padding:8px;display:grid;gap:8px}
+.crow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-bottom:7px solid #3A2414;padding-bottom:6px}
+.crow:last-child{border-bottom:0;padding-bottom:0}
+.cell{height:66px;border-radius:10px;background:rgba(255,230,190,.08);border:1.5px dashed rgba(233,201,142,.25);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cell .itm{width:100%;height:100%}
+.shelves{margin:12px 0 8px;background:linear-gradient(#6B4A33,#4A3222);border-radius:14px;padding:8px}
+.shelf{position:relative;min-height:66px;border-bottom:7px solid #3A2414;margin-bottom:8px;padding:4px 4px 4px 74px;cursor:pointer;border-radius:6px;background:rgba(255,230,190,.07)}
+.shelf:last-child{margin-bottom:0}
+.shelf i{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:#E9C98E;font-weight:700}
+.slot,.tray{display:flex;flex-wrap:wrap;gap:6px}
+.tray{min-height:70px;padding:6px;border:1.5px dashed rgba(233,201,142,.4);border-radius:14px;margin-bottom:10px}
+.itm{display:flex;flex-direction:column;align-items:center;justify-content:center;width:70px;height:60px;border-radius:12px;border:2px solid transparent;background:#F6EEE4;color:#3A1E0E;font-size:26px;line-height:1;cursor:pointer;padding:2px}
+.itm span{font:600 10.5px Inter,sans-serif;margin-top:3px}
+.itm.lock{opacity:.85;box-shadow:inset 0 0 0 2px #6E9B7F}
+.itm.sel{border-color:var(--ember);box-shadow:0 0 0 3px rgba(232,93,58,.35);transform:scale(1.06)}
+.xw{margin:12px auto 6px;display:flex;flex-direction:column;gap:3px;width:max-content;max-width:100%}
+.xr{display:flex;gap:3px;align-items:center}
+.xr.bad{animation:xshake .4s}
+@keyframes xshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.xn{width:min(16px,4vw);font:700 11px Inter,sans-serif;color:#BFAFA3;text-align:right;margin-right:2px}
+.xc,.xe{width:min(32px,8.2vw);height:min(32px,8.2vw);flex:none}
+.xc{border:1.5px solid rgba(233,201,142,.45);background:rgba(243,230,204,.94);color:#3A1E0E;border-radius:5px;text-align:center;font:800 min(18px,4.6vw) Inter,sans-serif;padding:0;text-transform:uppercase;caret-color:#E85D3A;outline:none}
+.xc:focus{border-color:#E85D3A;box-shadow:0 0 0 2px rgba(232,93,58,.4)}
+.xc.key{background:#F6D88E;border-color:#C9962E}
+.xr.ok .xc{background:#CFE6C0;border-color:#7FAF63}
+.xr.ok .xc.key{background:#FFD45E;border-color:#B8860B;box-shadow:0 0 10px rgba(255,200,80,.8)}
+.xq{background:rgba(14,11,18,.82);border:1px solid rgba(233,201,142,.3);border-radius:16px;padding:10px 14px 10px 32px;font-size:14px;margin:8px 0 10px}
+.xq li{margin:4px 0;color:#F3EADF}.xq li i{color:#BFAFA3;font-style:normal}
+.xq li.on{color:#FFD9A8}.xq li.ok{color:#9FCF86;text-decoration:line-through;text-decoration-color:rgba(159,207,134,.5)}
+.xans{font:700 34px "Cormorant Garamond",serif;letter-spacing:.12em;color:#FFD45E;text-shadow:0 0 14px rgba(255,190,80,.7);margin-bottom:4px}
+.place .star{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(28px,10vw,48px);line-height:1;color:#FFD45E;text-shadow:0 0 10px rgba(255,200,80,.95),0 0 3px #000;animation:pulse 1.8s infinite}
+.gmsg{margin-top:10px;text-align:center;font-size:15px;color:#FFE6C4;min-height:22px}
+.game .field{position:relative;height:50vh;margin:12px 0 10px;border-radius:16px;overflow:hidden;background:linear-gradient(#2A1E28,#3A2A22);touch-action:none;border:1px solid rgba(233,201,142,.3);padding:0}
+.hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;font:800 16px Inter,sans-serif;color:#E9C98E;z-index:2}
+.basket{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:46px}
+.drop{position:absolute;transform:translateX(-50%);font-size:32px;pointer-events:none}
+.pop{position:absolute;bottom:16%;transform:translateX(-50%);font:800 16px Inter,sans-serif;color:#FFE6C4;animation:popup .6s ease forwards;pointer-events:none}
+@keyframes popup{to{transform:translate(-50%,-40px);opacity:0}}
+.plist{background:var(--paper);color:var(--ink);border-radius:8px;padding:18px 18px 14px;box-shadow:inset 0 0 22px 6px rgba(80,40,15,.35),0 18px 40px rgba(0,0,0,.5);margin-bottom:12px}
+.plist .pk{font:800 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9A5A22}
+.plist h3{font-family:'Cormorant Garamond',serif;font-size:26px;margin:2px 0 0}
+.plist .ps{font-family:Caveat,cursive;font-size:20px;color:#8A4A22;margin-bottom:6px}
+.plist ul{margin:0;padding-left:18px}.plist li{margin:5px 0;font-size:15px}
+.plist li small{display:block;color:#7A5A40;font-size:12.5px}
+.plist .pn{margin-top:10px;font-size:13px;color:#7A5A40}
+
+/* живые картинки: медленная камера, снег, мерцание, свет */
+.bg.on.kb{animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(var(--kbx,0%),var(--kby,-1.2%))}}
+#fx{position:absolute;inset:0;pointer-events:none}
+#snow{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s}
+#snow.on{opacity:1}
+#glow{position:absolute;inset:0;opacity:0;transition:opacity 1s;mix-blend-mode:screen}
+#glow.on{opacity:1;animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{filter:brightness(.85)}45%{filter:brightness(1.15)}60%{filter:brightness(.95)}}
+#twinkle{position:absolute;inset:0}
+#twinkle i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:radial-gradient(circle,#FFF3C8 0,rgba(255,210,120,.7) 35%,transparent 70%);opacity:0;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.9;transform:scale(1.2)}}
+.stage.cardmode #fx{opacity:.4}
+@media (prefers-reduced-motion:reduce){.bg.on.kb{animation:none}#snow{display:none}}
+.intro{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;padding:30px 26px;background:radial-gradient(ellipse at 50% 70%,#2A140C,#0A0608 72%);text-align:center}
+.intro .ik{font:700 11px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#CDB89A}
+.intro .it{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:40px;line-height:1.1;margin:10px 0 2px;background:linear-gradient(180deg,#FFF1C9,#E9B865 55%,#B9782E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro .is{font-family:Caveat,cursive;font-size:24px;color:#F6D9A8;margin-bottom:30px}
+.intro .ih{margin-top:14px;font-size:13px;color:#9C8E84}
+.intro.off{display:none}
+.sndbtn{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:88px;z-index:5;background:rgba(0,0,0,.4);border:0;color:#ddd;border-radius:10px;padding:6px 9px;font:600 13px Inter,sans-serif;cursor:pointer}
+.nextbtn{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;
+  font-size:24px;color:#fff;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#FF9A5C,#E85D3A 55%,#B5361A);
+  box-shadow:0 0 0 0 rgba(232,93,58,.6),0 6px 16px rgba(120,40,10,.5);animation:nudge2 1.4s ease-in-out infinite,ring2 1.9s ease-out infinite;z-index:4}
+.nextbtn:active{transform:scale(.94)}
+@keyframes nudge2{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes ring2{0%{box-shadow:0 0 0 0 rgba(232,93,58,.6),0 6px 16px rgba(120,40,10,.5)}80%,100%{box-shadow:0 0 0 16px rgba(232,93,58,0),0 6px 16px rgba(120,40,10,.5)}}
+.panel:has(.nextbtn) .txt{padding-right:62px}
+.panel:has(.nextbtn) a.btn{margin-right:64px}
+.rules{list-style:none;margin:6px 0 0;padding:0}
+.rules li{position:relative;padding-left:26px;margin:0 0 8px;font-size:15.5px}
+.rules li::before{content:"✦";position:absolute;left:0;color:var(--gold)}
+.riddle{font-family:Caveat,cursive;font-weight:700;font-size:23px;line-height:1.22;color:#FFE6C4;margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#F3EADF;color:#15121A;font-weight:700;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+.toast.on{opacity:1}
+.restart{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:5;background:rgba(0,0,0,.4);border:0;color:#ddd;border-radius:10px;padding:6px 10px;font:600 12px Inter,sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.c{opacity:1}}
+/* ноутбук/планшет горизонтально: картинка целиком слева, текст справа */
+@media (min-aspect-ratio:4/5) and (min-width:700px){
+ :root{--iw:calc(100vh*9/16)}
+ .stage{max-width:none;width:min(100vw,calc(var(--iw) + 460px))}
+ .bg,.bgblur,#vid,#fx{right:auto!important;width:var(--iw);bottom:0!important}
+ #vid{height:100%}
+ .stage:not(.cardmode) #layer{position:absolute;left:0;top:0;bottom:0;width:var(--iw)}
+ .stage.cardmode .bg,.stage.cardmode .bgblur{width:auto;right:0!important}
+ .shade{left:var(--iw);top:0;height:auto!important;background:linear-gradient(to right,rgba(10,7,12,.75),#0E0B12 60px)}
+ .panel{left:var(--iw);top:0;display:flex;flex-direction:column;justify-content:flex-start;padding:30vh 34px 120px;overflow-y:auto}
+ .panel .txt{font-size:19px}
+ .panel .who{align-self:flex-start}
+ .back{top:18px;right:auto;left:34px}
+ .nextbtn{position:fixed;right:max(34px,calc(50vw - (var(--iw) + 460px)/2 + 34px));bottom:40px}
+ .panel:has(.nextbtn) .txt{padding-right:0}
+ .click{right:auto;width:var(--iw)}
+ .card{right:auto;width:calc(var(--iw) - 32px)}
+ .stage:has(.game) .shade{display:none}
+ .panel:has(.nextbtn) a.btn{margin-right:0}
+}
+
+/* ===== ДОСЬЕ ===== */
+.dosbtn{position:absolute;top:calc(env(safe-area-inset-top) + 46px);right:10px;z-index:5;background:rgba(0,0,0,.4);border:0;color:#F3E2C4;border-radius:10px;padding:6px 10px;font:600 13px Inter,sans-serif;cursor:pointer}
+.dosbtn.new::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#E85D3A;box-shadow:0 0 8px #E85D3A;animation:pulse 1.4s infinite}
+.dos{position:fixed;inset:0;z-index:8;background:rgba(10,7,12,.96);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px}
+.dos[hidden]{display:none}
+.dos .dwrap{max-width:560px;margin:0 auto}
+.dos .dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dos .dtitle{font:700 30px "Cormorant Garamond",serif;color:#E9C98E}
+.dos .dclose{background:rgba(255,255,255,.08);border:1px solid rgba(233,201,142,.35);color:#F3EADF;border-radius:999px;padding:6px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.dos .dsub{color:#BFAFA3;font-size:14px;margin-bottom:14px}
+.dcard{background:var(--paper);color:var(--ink);border-radius:6px;padding:16px 16px 14px;margin:0 0 16px;box-shadow:0 6px 20px rgba(0,0,0,.45);position:relative}
+.dcard:nth-child(odd){transform:rotate(-.6deg)}.dcard:nth-child(even){transform:rotate(.5deg)}
+.dcard::before{content:'';position:absolute;top:-7px;left:50%;width:54px;height:16px;transform:translateX(-50%) rotate(-2deg);background:rgba(233,201,142,.55)}
+.dcard h4{margin:0 0 8px;font:700 22px "Cormorant Garamond",serif;color:#5A2E14}
+.dcard ul{margin:0 0 10px;padding-left:18px;font-size:14.5px;line-height:1.45}
+.dcard li{margin:2px 0}
+.dcard .dq{font-weight:700;font-size:14.5px;color:#8A3A1E;margin:6px 0 4px}
+.dcard textarea{width:100%;box-sizing:border-box;min-height:58px;border:0;border-bottom:1.5px dashed rgba(90,46,20,.35);background:repeating-linear-gradient(transparent 0 27px,rgba(90,46,20,.18) 27px 28px);font:600 21px/28px Caveat,cursive;color:#1F3A6B;resize:vertical;outline:none;padding:0 2px}
+.dcard textarea::placeholder{color:rgba(31,58,107,.4)}
+.dcard .dok{display:inline-block;background:#CFE6C0;color:#2F5A1C;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+.dcard.lock{background:rgba(243,230,204,.12);color:#BFAFA3;box-shadow:none;border:1.5px dashed rgba(233,201,142,.3)}
+.dcard.lock::before{display:none}
+.dcard.lock h4{color:#9C8B7E;margin:0}
+.dcard.lock small{font-size:13px}
+
+/* ===== ЧАСТЬ ВТОРАЯ И ТРЕТЬЯ ===== */
+.burn.quiet p{font-size:clamp(24px,7vw,34px);color:#F6D9A8;text-shadow:0 0 10px rgba(255,170,90,.55)}
+.card.dish{background:#120c0a;padding:0;transform:rotate(-1deg)}
+.card.dish img{display:block;width:100%}
+.card.note2 p{font-family:Caveat,cursive;font-weight:700;font-size:28px;line-height:1.2;margin:0;color:#7A1E12}
+.card.sign{background:#F3E6CC;color:#3A1E0E;padding:22px 20px;border-radius:6px;border:6px solid #6B4A33;text-align:center;font:700 24px/1.25 Caveat,cursive;transform:rotate(1.5deg)}
+.stage.veil .bg{filter:brightness(.55) blur(1.5px)}
+.stage.veil .bgblur{filter:blur(22px) brightness(.25)}
+#flick{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 70% 60% at 30% 45%,transparent 30%,rgba(0,0,0,.85) 100%);z-index:1}
+.stage.flicker #flick{opacity:1;animation:flick 3.4s steps(1,end) infinite}
+@keyframes flick{0%{background-color:rgba(0,0,0,0)}8%{background-color:rgba(0,0,0,.55)}10%{background-color:rgba(0,0,0,0)}46%{background-color:rgba(0,0,0,0)}48%{background-color:rgba(0,0,0,.7)}50%{background-color:rgba(0,0,0,.1)}52%{background-color:rgba(0,0,0,.6)}55%{background-color:rgba(0,0,0,0)}100%{background-color:rgba(0,0,0,0)}}
+.stage.blackout #flick{opacity:1;animation:none;background:#000;transition:background 1.2s}
+/* хаб (вокзал) */
+.fair{position:absolute;left:0;right:0;top:0;aspect-ratio:768/1344}
+.spot{position:absolute;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,214,140,.85);box-shadow:0 0 0 0 rgba(255,190,90,.6);animation:ring2 2s ease-out infinite;cursor:pointer;background:rgba(255,200,120,.08)}
+.spot.done{border-color:#9FCF86;animation:none;background:rgba(159,207,134,.15)}
+.spot.lockspot{border-color:#E85D3A;width:17%}
+.spot.lockspot.ready{border-color:#FFD45E;background:rgba(255,212,94,.25);box-shadow:0 0 18px 6px rgba(255,200,80,.6);animation:ring2 1.2s ease-out infinite}
+.spot b{position:absolute;left:50%;top:104%;transform:translateX(-50%);white-space:nowrap;font:700 10.5px Inter,sans-serif;background:rgba(14,11,18,.85);color:var(--gold);border-radius:8px;padding:2px 6px}
+.keys{display:flex;gap:8px;margin:8px 0 2px;font-size:28px}
+.keys span{filter:grayscale(1) brightness(.5);opacity:.6}.keys span.on{filter:none;opacity:1;text-shadow:0 0 10px rgba(255,190,80,.8)}
+.leafstorm{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.leafstorm i{position:absolute;left:51%;top:45%;font-style:normal;font-size:28px;animation:leaf 1.8s ease-out forwards}
+@keyframes leaf{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--rot));opacity:0}}
+.toast{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;left:12px;transform:none;max-width:calc(100% - 200px);padding:7px 12px;font-size:13px}
+.bookbtn{top:calc(env(safe-area-inset-top) + 84px);text-decoration:none}
+.fairbtn{top:calc(env(safe-area-inset-top) + 122px)}
+.place .dname{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:700 clamp(8px,2.4vw,12px)/1.05 'Cormorant Garamond',serif;color:#7A3A1A;text-align:center;white-space:nowrap}
+/* ===== ЧАСТЬ ТРЕТЬЯ ===== */
+.fair{aspect-ratio:768/1376}
+.who.tl{background:#5E6670;color:#F1EDE6;border:1px solid #9AA3AD}
+.card.ticket{background:radial-gradient(circle at 70% 30%,rgba(90,110,140,.35),transparent 45%),radial-gradient(circle at 25% 75%,rgba(90,110,140,.3),transparent 40%),#D9C7A2;color:#3A2A1A;padding:20px 22px;border-radius:8px;transform:rotate(-3deg);border-left:3px dashed rgba(58,42,26,.45);box-shadow:inset 0 0 18px 4px rgba(70,50,30,.35),0 20px 50px rgba(0,0,0,.6)}
+.card.ticket .tk{font:800 11px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6B4A33;filter:blur(.3px)}
+.card.ticket p{margin:6px 0 0;font:700 30px/1.15 Caveat,cursive;filter:blur(.5px)}
+.card.ticket small{display:block;margin-top:8px;font-style:italic;color:#5A4A3A;font-size:13px}
+.pa{font-family:'Courier New',monospace;font-weight:700;color:#CFE3F2;letter-spacing:.04em}
+.pa span{display:inline-block;animation:paw 1.6s ease-in-out infinite}
+.pa span:nth-child(2n){animation-delay:.4s;opacity:.55;filter:blur(1px)}
+.pa span:nth-child(3n){animation-delay:.9s;opacity:.75}
+@keyframes paw{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.stage.lightup #flick{opacity:1;background-image:none;animation:lightup 1.9s steps(1,end) forwards}
+@keyframes lightup{0%{background-color:#000}22%{background-color:rgba(0,0,0,.25)}28%{background-color:rgba(0,0,0,.9)}40%{background-color:rgba(0,0,0,.1)}46%{background-color:rgba(0,0,0,.7)}55%{background-color:rgba(0,0,0,0)}100%{background-color:rgba(0,0,0,0)}}
+/* табло на кадре вокзала */
+#tablofx{position:absolute;left:0;right:0;top:0;aspect-ratio:768/1376;pointer-events:none;display:none}
+#tablofx.on{display:block}
+#tablofx .tb{position:absolute;left:55.6%;top:24.4%;width:34.4%;height:12.4%;display:flex;flex-direction:column;justify-content:space-around;padding:.6% 2.2%;background:rgba(16,12,9,.86);border-radius:3px;perspective:200px}
+#tablofx .tb div{font:700 clamp(7px,2.05vw,11px)/1 'Courier New',monospace;color:#FFC66B;text-shadow:0 0 4px rgba(255,170,60,.8);letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+#tablofx .tb div.flip{animation:tflip .45s ease-in-out}
+@keyframes tflip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg);opacity:.3}100%{transform:rotateX(0)}}
+/* пар от пирогов */
+#steam{position:absolute;inset:0}
+#steam i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.4),transparent 70%);filter:blur(4px);opacity:0;animation:steam 3.2s ease-out infinite}
+@keyframes steam{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.85}100%{opacity:0;transform:translate(var(--sx,6px),-70px) scale(1.9)}}
+/* табло-логика */
+.board{margin:12px 0 8px;background:#15110D;border:2px solid #3A2E22;border-radius:12px;padding:8px 8px 4px;font:700 14px 'Courier New',monospace;color:#FFC66B}
+.brow{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px;margin:0 0 6px;align-items:center}
+.brow.bh{font:700 11px Inter,sans-serif;color:#BFAFA3;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.brow .bn{letter-spacing:.04em;text-shadow:0 0 4px rgba(255,170,60,.6)}
+.bc{background:#221A13;border:1px solid #4A3A2A;border-radius:6px;padding:8px 2px;text-align:center;cursor:pointer;min-height:36px;color:#FFC66B;font:700 15px 'Courier New',monospace}
+.bc.lock{color:#9FCF86;border-color:#6E9B7F;cursor:default}
+.plats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.plats .btn{text-align:center;padding:12px 0;font-size:20px}
+.plats .btn.bad{border-color:#E85D3A;opacity:.55}
+.plats .btn.okp{background:#2F5D46;border-color:#9FCF86}
+/* камера хранения */
+.lockers{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 8px;background:linear-gradient(#59626C,#3C444D);padding:8px;border-radius:14px}
+.lk{position:relative;height:78px;border-radius:8px;background:linear-gradient(#A3ADB7,#7D8791);border:2px solid #56606A;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2A3038;font:800 15px Inter,sans-serif;cursor:pointer;padding:3px;transition:transform .15s}
+.lk::after{content:'';position:absolute;right:7px;top:50%;width:4px;height:16px;margin-top:-8px;border-radius:2px;background:#4A525B}
+.lk.open,.lk.ok{background:#F6EEE4;color:#3A1E0E;border-color:#C9B79C}
+.lk.open::after,.lk.ok::after{display:none}
+.lk .e{font-size:24px;line-height:1}
+.lk span{font:600 10px/1.12 Inter,sans-serif;text-align:center;margin-top:3px}
+.lk.ok{background:#CFE6C0;border-color:#7FAF63}
+.lk.bad{background:#F4B7A6;border-color:#E85D3A}
+.pairs-done{margin:8px 0 0;padding-left:18px;text-align:left;font-size:14px;color:#F3EADF}
+/* на глаз */
+.eyeq{text-align:center;font:800 21px/1.3 Inter,sans-serif;color:#FFE6C4;min-height:58px;margin:12px 0 4px}
+.eyeo{display:grid;gap:9px}
+.eyeo .btn{text-align:center;font-size:17px}
+.eyeo .btn.bad{border-color:#E85D3A;background:rgba(232,93,58,.25)}
+.eyeo .btn.okp{border-color:#9FCF86;background:rgba(120,190,90,.3)}
+/* догони поезд */
+.game .field.run{background:linear-gradient(#141C2A 0,#26324A 52%,#3B3B44 52%,#2A2A31 100%)}
+.run .rail{position:absolute;left:0;right:0;bottom:40%;height:3px;background:repeating-linear-gradient(90deg,#8A8F99 0 18px,transparent 18px 26px);opacity:.6}
+.run .lamp{position:absolute;bottom:52%;width:4px;height:28%;background:#555C66}
+.run .lamp::before{content:'';position:absolute;left:-7px;top:-8px;width:18px;height:12px;border-radius:50%;background:#FFE3A6;box-shadow:0 0 18px 6px rgba(255,210,130,.5)}
+.train{position:absolute;bottom:41%;font-size:46px;white-space:nowrap;line-height:1;z-index:1}
+.runner{position:absolute;left:8%;bottom:16%;font-size:46px;line-height:1;transform:scaleX(-1);z-index:2}
+.runner.hop{animation:hop .18s ease-out}
+@keyframes hop{50%{transform:scaleX(-1) translateY(-10px)}}
+.obst{position:absolute;bottom:14%;font-size:30px;line-height:1;z-index:1}
+.mitt{position:absolute;font-size:40px;line-height:1;z-index:3;transition:left 1.2s cubic-bezier(.3,.7,.4,1),top 1.2s cubic-bezier(.4,-0.8,.6,1),transform 1.2s}
+.gap{position:absolute;left:10px;right:10px;bottom:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);z-index:2}
+.gap b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#FFD45E,#E85D3A);width:0}
+/* заглушка списка */
+.soon{margin:10px 0 6px;padding:18px 12px;border:2.5px dashed #C0763A;border-radius:12px;text-align:center;font:800 22px Inter,sans-serif;color:#B5361A;background:rgba(232,93,58,.08)}
+.soon small{display:block;font:600 13px Inter,sans-serif;color:#7A5A40;margin-top:6px}
+.plist .sig{font:700 26px Caveat,cursive;color:#1F3A6B;text-align:right;margin-top:8px;transform:rotate(-2deg)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="bgblur" id="bgBlur"></div><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div><video id="vid" muted playsinline webkit-playsinline preload="auto"></video>
+  <div id="fx"><canvas id="snow"></canvas><div id="glow"></div><div id="twinkle"></div><div id="steam"></div><div id="tablofx"><div class="tb" id="tb"></div></div></div><div id="flick"></div><div id="layer"></div>
+  <div class="shade" id="shade"></div>
+  <div class="click" id="click"></div>
+  <div class="panel" id="panel"></div>
+  <button class="restart" id="restart" hidden>↻ сначала</button><button class="sndbtn" id="sndbtn" hidden>🔊</button><button class="dosbtn" id="dosbtn" hidden>📁 Досье</button><a class="dosbtn bookbtn" id="bookbtn" href="#" hidden>📖 Книга</a><button class="dosbtn fairbtn" id="fairbtn" hidden>🚉 Вокзал</button><div class="dos" id="dos" hidden></div><div class="intro" id="intro"><div class="ik">Ленивая хозяйка 2.0 · Клуб Планета X</div><div class="it">Книга декабря</div><div class="is">Часть третья</div><button class="btn main" id="sndOn">🔊 Со звуком</button><button class="btn" id="sndOff" style="margin-top:10px;text-align:center">🔇 Без звука</button><div class="ih">Звук можно включить или выключить в любой момент — кнопка в углу.</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= 1. СОСТОЯНИЕ ======================= */
+var KEY='lh2-kvest-p3';
+var S={name:'',scene:'start',guess:{},stars:{},keys:{},done:false};
+if(/[?&]reset/.test(location.search)){try{localStorage.removeItem(KEY)}catch(e){}history.replaceState(null,'',location.pathname)}
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')Object.assign(S,s)}catch(e){}
+S.guess=S.guess||{};S.stars=S.stars||{};S.keys=S.keys||{};S.best=S.best||{};
+// из первой и второй частей: имя, звёзды, догадка про блюдо второй части
+var P1={};try{P1=JSON.parse(localStorage.getItem('lh2-kvest-v1')||'null')||{}}catch(e){}
+var P2={};try{P2=JSON.parse(localStorage.getItem('lh2-kvest-p2')||'null')||{}}catch(e){}
+if(!S.name)S.name=P2.name||P1.name||'';
+function save(){try{if(typeof hist!=='undefined')S.hist=hist.slice(-40);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var BOOK=(location.protocol==='file:')?'../index.html':'https://tatianashkoda1-commits.github.io/kniga-dekabrya/';
+var A1='../glava-1/'; // общие звуки и ролики из первой части
+var A2='../glava-2/'; // звуки второй части
+
+/* ======================= 2. СЦЕНАРИЙ ======================= */
+var K='Ксюша',CH2='Шеф в дождевике',TL='Шеф с тележкой';
+// финальная реплика Ксюши: дубль 'f1_1b' (или 'f1_1') — меняется здесь одной строкой, текст подставится сам
+var F1_FINAL='f1_1b';
+var F1_TXT={'f1_1':'Но зачем? Зачем им… чтобы у меня не было Нового года?!','f1_1b':'Зачем им это? Чтобы у меня не было Нового года?'};
+function keysN(){return ['kas','kam','buf'].filter(function(k){return S.keys[k]}).length}
+function hw2Ok(){return g2Ok(P2.guess&&P2.guess.g2||'')}
+var DISH='<div class="card dish" style="border-radius:50%;left:15%;right:15%;top:12%"><img src="img/blyudo-2-krug.webp" alt="Фальшивый заяц"></div>';
+var TICKET='<div class="card ticket"><div class="tk">Билет · картонный</div><p>Отпр. 14:15</p><p>Стоянка 15 мин</p><small>Размок. Чернила поплыли.</small></div>';
+var PA='<span class="pa"><span>…поезд…</span> <span>Сочи…</span> <span>отправляется…</span> <span>через пятнадцать…</span> <span>граждане пассажиры,</span> <span>не забывайте</span> <span>пирожки…</span></span>';
+var STORY={
+ start:{pre:'В предыдущей серии…',quiet:true,burn:['Ярмарка. Седьмой прилавок. Шеф в жёлтом дождевике.','Ночью — яйцо на подоконнике пятого этажа.','«Не верь тем, у кого холодные руки».','Свет гаснет.'],next:'o1'},
+
+ // сцена 0а — свет дали
+ o1:{img:'img/otpechatok.webp',lightup:true,text:['Через минуту свет вспыхивает. Записка на месте.','А на оконном стекле, с той стороны, — отпечаток ладони. В инее. Пятый этаж.'],next:'k0'},
+ k0:{img:'img/otpechatok.webp',who:K,text:['<i>Шёпотом.</i> Холодные руки. Очень холодные.'],vo:['k0_0'],next:'d0'},
+
+ // сцена 1 — разбор домашки одной фразой
+ d0:{img:'img/shef-2.webp',text:['Седьмой прилавок. Шеф в дождевике ставит на стол рулет.'],next:'d1'},
+ d1:{img:'img/shef-2.webp',dim:true,card:DISH,who:CH2,
+   text:function(){var ok=hw2Ok();if(ok)star2();return [ok?'Заяц! Фальшивый. Угадала — звёздочка твоя ⭐':'Заяц! Фальшивый. Никто не догадывается — в этом весь фокус.']},
+   vo:function(){return [hw2Ok()?'d1_ok':'d1_no']},next:'d1t'},
+ d1t:{table:true,text:['Блюдо встаёт на вторую тарелку. Блюд на столе: 2 из 8.'],next:'d2'},
+ d2:{img:'img/shef-2.webp',dim:true,card:TICKET,text:['Шеф суёт Ксюше размокший картонный билет.'],next:'d2a'},
+ d2a:{img:'img/shef-2.webp',who:CH2,text:['Вам на вокзал. Иди на запах пирогов.'],vo:['d2_0'],next:'d2b'},
+ d2b:{img:'img/shef-2.webp',text:['Ксюша жмёт ему руку на прощание. Мокрая. Ледяная.'],next:'d2c'},
+ d2c:{img:'img/shef-2.webp',who:K,text:['<i>Шёпотом.</i> Холодные руки…'],vo:['d2_1'],next:'d2d'},
+ d2d:{img:'img/shef-2.webp',who:CH2,text:['Это от луж!'],vo:['d2_2'],next:'v0'},
+
+ // сцена 2 — вокзал
+ v0:{img:'img/vokzal.webp',mode:'top',text:['Вокзал. Пахнет пирогами. А буфет закрыт: «ПЕРЕУЧЁТ». Под табличкой — ещё тёплая крошка.','На перрон без перронного билета не пускают.'],next:'v0b'},
+ v0b:{img:'img/vokzal.webp',mode:'top',text:['<i>Громкая связь хрипит:</i><br>'+PA],next:'v1'},
+ v1:{img:'img/vokzal.webp',mode:'top',who:K,text:['Перронный добудем у кого-нибудь здесь. Хватит одного.','А заодно… проверим руки. У всех.'],next:'hub'},
+ hub:{hub:true},
+
+ kas:{img:'img/vokzal.webp',mode:'top',who:'Кассирша',text:function(){return S.keys.kas?['Билет уже у тебя. Хочешь — посчитай ещё раз, очередь подождёт.']:['<i>Ксюша протягивает руку «для знакомства».</i> Кассирша жмёт не глядя: «Тёплая, следующий!»','Шеф с тележкой? Знаю. Прыгает в поезд, который уходит в 14:15. А на какую платформу — сама считай, у меня очередь.']},
+   choices:function(){return S.keys.kas?[{text:'🚆 Табло — ещё раз',go:'g_tablo'},{text:'К вокзалу ▸',go:'hub'}]:[{text:keysN()?'🚆 Табло — для азарта':'🚆 Посчитать платформу',go:'g_tablo'},{text:'Позже',go:'hub'}]}},
+ g_tablo:{game:'tablo',next:'kas_ok'},
+ kas_ok:{img:'img/vokzal.webp',mode:'top',who:'Кассирша',text:function(){return window._replay?['Опять вторая. Голова варит.']:['Вторая. Беги, пока он не уехал в Сочи с моими пирожками. Перронный держи.']},next:'hub'},
+
+ kam:{img:'img/vokzal.webp',mode:'top',who:'Кладовщик',text:function(){return S.keys.kam?['Билет у тебя. Ячейки свободны — играй, если хочешь.'+bestTxt('kam')]:['<i>Ксюша протягивает руку.</i> Кладовщик прячет руки за спину: «У нас камера хранения, а не камера рукопожатий».','Ваш Шеф с тележкой сдал мне двенадцать ячеек и сказал: кто соберёт пары, тому перронный. Я не понял, что это значит. Может, ты поймёшь.']},
+   choices:function(){return S.keys.kam?[{text:'🧳 Ячейки — ещё раз',go:'g_pairs'},{text:'К вокзалу ▸',go:'hub'}]:[{text:keysN()?'🧳 Ячейки — для азарта':'🧳 Собрать пары за 60 секунд',go:'g_pairs'},{text:'Позже',go:'hub'}]}},
+ g_pairs:{game:'pairs',next:'kam_ok'},
+ kam_ok:{img:'img/vokzal.webp',mode:'top',who:'Кладовщик',text:function(){return window._replay?['Опять рецепт собрала.'+bestTxt('kam')]:['Так это не багаж, это рецепт… Держи билет.']},next:'hub'},
+
+ buf:{img:'img/vokzal.webp',mode:'top',who:'Буфетчица',text:function(){return S.keys.buf?['Билет у тебя. А глаз потренировать — всегда пожалуйста.'+bestTxt('buf')]:['<i>Ксюша протягивает руку.</i> Буфетчица жмёт обеими. Тёплые.','Весы сломались, а он всё меряет на глаз. Сможешь так же — отдам его перронный, он у меня забыл.']},
+   choices:function(){return S.keys.buf?[{text:'⚖️ На глаз — ещё раз',go:'g_eye'},{text:'К вокзалу ▸',go:'hub'}]:[{text:keysN()?'⚖️ На глаз — для азарта':'⚖️ На глаз: 8 вопросов за 45 секунд',go:'g_eye'},{text:'Позже',go:'hub'}]}},
+ g_eye:{game:'eye',next:'buf_ok'},
+ buf_ok:{img:'img/vokzal.webp',mode:'top',who:'Буфетчица',text:function(){return window._replay?['Глаз-алмаз. Опять.'+bestTxt('buf')]:['Глаз-алмаз. Держи.']},next:'hub'},
+
+ nos:{img:'img/vokzal.webp',mode:'top',text:['<i>Ксюша протягивает руку носильщику.</i> Тот сначала вытирает ладонь о фартук, потом жмёт.'],next:'nos2'},
+ nos2:{img:'img/vokzal.webp',mode:'top',who:K,text:['<i>Шёпотом.</i> Тёплые.'],vo:['v2_0'],next:'nos3'},
+ nos3:{img:'img/vokzal.webp',mode:'top',text:['Люди начинают от нас шарахаться.'],next:'hub'},
+ bufet:{img:'img/vokzal.webp',mode:'top',dim:true,card:'<div class="card sign">ПЕРЕУЧЁТ</div>',text:['Буфет закрыт. Под табличкой — ещё тёплая крошка.','Кто-то держит буфет, но сам в нём не сидит.'],next:'hub'},
+ tablo:{img:'img/vokzal.webp',mode:'top',text:['Табло щёлкает: Мурманск, Сочи, Казань, Калининград.','Платформы не указаны. Ну конечно.'],next:'hub'},
+
+ lock:{img:'img/vokzal.webp',mode:'top',who:K,text:['Турникет. Без перронного не пустят. Билет есть у кого-то из здешних.'],next:'hub'},
+ lockask:{img:'img/vokzal.webp',mode:'top',who:K,text:['Перронный есть. Идём на платформу?'],choices:[{text:'🎫 На перрон',go:'open'},{text:'Ещё поиграть',go:'hub'}]},
+ open:{open:true,next:'t0'},
+
+ // сцена 3 — Шеф с тележкой
+ t0:{img:'img/shef-3.webp',text:['Вторая платформа. У вагона — тележка с пирогами, пар столбом.','Серое пальто, шарф до носа, термос. Он зевает.'],next:'t1'},
+ t1:{img:'img/shef-3.webp',who:TL,text:['Ни дождь, ни снег. Красота. Моя любимая погода. Здравствуйте. Обе. Пирожок?'],vo:['t1_0'],next:'t1b'},
+ t1b:{img:'img/shef-3.webp',text:['Ксюша по привычке протягивает руку. Он протягивает свою — в толстой вязаной варежке.','Ксюша тянет за варежку. Он не отдаёт.'],next:'t1c'},
+ t1c:{img:'img/shef-3.webp',who:TL,text:['Варежки не снимаю. Принцип.'],vo:['t1_1'],next:'t1d'},
+ t1d:{img:'img/shef-3.webp',who:K,text:['<i>Шёпотом.</i> Не снимает… Запомним.'],vo:['t1_2'],next:'t2'},
+ t2:{img:'img/shef-3.webp',dim:true,card:TICKET,text:['Он смотрит на мокрый билет и фыркает.'],next:'t2a'},
+ t2a:{img:'img/shef-3.webp',who:TL,text:['Опять промок.'],vo:['t2_0'],next:'t2b'},
+ t2b:{img:'img/shef-3.webp',text:['Ксюша рассказывает про двенадцать гостей. Он машет варежкой.'],next:'t2c'},
+ t2c:{img:'img/shef-3.webp',who:TL,text:['Знаю, мне уже написали. Тесто не мешу. Не раскатываю. Не жду. Пятнадцать минут — и пирог. Сейчас покажу…'],vo:['t2_1'],next:'p0'},
+
+ // сцена 4 — поворот
+ p0:{img:'img/shef-3.webp',text:['<i>Громкая связь, теперь чётко:</i> «Поезд на Сочи отправляется».'],next:'p1'},
+ p1:{img:'img/shef-3.webp',who:TL,text:['Минуту! Пирожки в вагон-ресторан — и я ваш.'],vo:['t4_0'],next:'p2'},
+ p2:{img:'img/shef-3.webp',text:['Он заносит в тамбур последний поднос.','Двери захлопываются.'],next:'p3'},
+ p3:{img:'img/vagon-okno.webp',who:TL,text:['<i>Из-за стекла, стуча варежками:</i> Эй! Откройте!'],vo:['t4_1'],next:'p3a'},
+ p3a:{img:'img/vagon-okno.webp',text:['Рядом с ним — коллега-подлиза. Шубка, улыбка. Машет Ксюше ручкой.','По стеклу изнутри ползёт иней — прямо от её пальцев.'],next:'p3b'},
+ p3b:{img:'img/vagon-okno.webp',text:['Поезд трогается.'],next:'g_run'},
+ g_run:{game:'run',next:'m0'},
+
+ // сцена 5 — варежка
+ m0:{img:'img/varezhka.webp',text:['Варежка. Ещё тёплая.','А внутри — сложенный листок. Список продуктов к 8 декабря.','Последняя строчка — его почерком: «Я всегда успеваю».'],next:'list3'},
+ list3:{list:1,next:'secret'},
+
+ // сцена 6 — секретные задачки
+ secret:{table:true,who:K,text:[function(){return S.stars.q3!==undefined&&S.guess.g3?'Всё сдано. Шеф бы зевнул от гордости.':'На обороте листка — ещё пара строк. Задачки со звёздочкой, для азарта.'}],
+   choices:function(){var o=[];
+     var n=0;if(S.stars.q3===undefined){o.push({text:'⭐ Вопрос к доске — про кухню',go:'quiz3'});n++}else o.push({text:'↻ Вопрос к доске — ещё раз',go:'quiz3'});
+     /* загадку «Угадай блюдо» в части 3 не берём (Тиана 03.12: блюда урока — сюрприз) */
+     o.push({text:'🧺 Мой список продуктов',go:'list3'});
+     o.push({text:n?'Пока хватит':'Дальше ▸',go:S.done?'end':'f0'});return o}},
+ quiz3:{table:true,who:K,quiz:{key:'q3',q:'Вопрос к доске. Для шоколадного кекса размешали молоко, сахар, масло и какао — и сразу отлили часть в сторону. Яйца и мука ещё не добавлены. Зачем?',opts:['Это заливка: ею поливают горячий кекс, и он становится мокрым и шоколадным','Чтобы тесто не вышло слишком сладким','Про запас — вдруг тесто не получится'],right:0,ok:'Верно! Отлитая часть — это заливка. Горячий кекс поливают ею, и он пропитывается насквозь. Звёздочка твоя ⭐',bad:'Не-а. Отлитая часть — заливка: ею поливают горячий кекс, и он становится мокрым.'},next:'secret'},
+ riddle3:{table:true,who:K,html:'<p class="riddle">Ждала пирог? А будет из гор:<br>кукурузное золото, внутри тянется,<br>на сковороде шипит, в духовке не бывало.<br>Как называется блюдо?</p>',
+   input:{ph:'Твоя догадка',btn:'Сдать',key:'g3'},next:'secret'},
+
+ rev3:{table:true,who:K,text:function(){var g=S.guess.g3||'';return ['Урок прошёл — проверим загадку.',g3Ok(g)?'Ты написала «'+esc(g)+'». Пять! Звёздочка твоя ⭐':'Ты написала «'+esc(g)+'». Почти. Это были чвиштари — грузинские кукурузные лепёшки с сыром.']},next:'secret'},
+
+ // финал — лужица
+ f0:{img:'img/luzha.webp',text:['Платформа пустеет.','Там, где стояла коллега до посадки, — лужица и стаканчик кофе.','Кофе в нём замёрз.'],next:'f1'},
+ f1:{img:'img/luzha.webp',text:['Ксюша медленно поворачивается к тебе.'],next:'f2'},
+ f2:{img:'img/luzha.webp',who:K,text:function(){return ['Она увезла нашего Шефа.',F1_TXT[F1_FINAL]]},vo:function(){return ['f1_0',F1_FINAL]},next:'end'},
+ end:{table:true,end:true,html:'<div style="font-family:Cormorant Garamond,serif;font-weight:700;font-size:25px;color:#E9C98E;text-align:center">Урок — 8 декабря · тариф «Тема»<br>Часть четвёртая — 9 декабря</div><button class="btn" id="openlist" style="margin-top:10px;text-align:center">🧺 Мой список продуктов</button><button class="btn" id="tofair" style="margin-top:8px;text-align:center">🚉 На вокзал — сыграть ещё</button><a class="btn" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="https://xplanet.club/chat/tema-lenivaya-hozyayka" target="_blank" rel="noopener">💬 Обсудить в чате темы</a><button class="btn" id="savelink" style="margin-top:8px;text-align:center">🔗 Сохранить прогресс ссылкой</button><a class="btn" id="tobook" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="#">📖 К оглавлению книги</a><div style="text-align:center;color:#BFAFA3;font-size:14px;margin-top:4px">Ленивая хозяйка 2.0 · Клуб Планета X</div>'}
+};
+
+/* ======================= ЖИВЫЕ КАРТИНКИ ======================= */
+var FX={
+ 'img/otpechatok.webp':{kb:[1,-1],snow:.35,tw:[[48,12,36,20]],glow:'radial-gradient(ellipse 16% 14% at 4% 36%,rgba(255,200,120,.4),transparent 70%)'},
+ 'img/shef-2.webp':{kb:[0,-1.2],snow:.5,tw:[[50,0,50,30]],glow:'radial-gradient(ellipse 30% 30% at 20% 30%,rgba(255,170,80,.3),transparent 70%)'},
+ 'img/vokzal.webp':{snow:.6,snowClip:'inset(0 0 69% 0)',tablo:1,tw:[[2,4,96,16]]},
+ 'img/shef-3.webp':{kb:[0,-1.2],snow:.5,steam:[[22,46],[30,45],[26,47]],glow:'radial-gradient(ellipse 22% 12% at 26% 46%,rgba(255,190,110,.3),transparent 70%)'},
+ 'img/vagon-okno.webp':{snow:.3},
+ 'img/varezhka.webp':{kb:[0,-1],snow:.45,glow:'radial-gradient(ellipse 18% 12% at 18% 8%,rgba(255,200,120,.35),transparent 70%)'},
+ 'img/luzha.webp':{kb:[0,1],snow:.3,tw:[[58,36,22,12]]},
+ 'img/stol.webp':{snow:0,glow:'radial-gradient(ellipse 18% 22% at 50% 52%,rgba(255,190,100,.45),transparent 70%),radial-gradient(ellipse 30% 10% at 50% 36%,rgba(255,215,140,.25),transparent 70%)',tw:[[33,4,36,26]]}
+};
+var snowCv=null,snowCx=null,flakes=[],snowAmt=0,snowRAF=0;
+function snowInit(){snowCv=document.getElementById('snow');snowCx=snowCv.getContext('2d');function size(){var r=snowCv.getBoundingClientRect();snowCv.width=r.width*devicePixelRatio;snowCv.height=r.height*devicePixelRatio}size();addEventListener('resize',size);
+  (function loop(){var W=snowCv.width,H=snowCv.height,want=Math.round(110*snowAmt);
+    while(flakes.length<want)flakes.push({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.8+.6)*devicePixelRatio,v:(Math.random()*.6+.35)*devicePixelRatio,s:Math.random()*6.28});
+    if(flakes.length>want)flakes.length=want;
+    snowCx.clearRect(0,0,W,H);snowCx.fillStyle='rgba(255,255,255,.85)';
+    flakes.forEach(function(f){f.y+=f.v;f.s+=.02;f.x+=Math.sin(f.s)*.4*devicePixelRatio;if(f.y>H){f.y=-5;f.x=Math.random()*W}snowCx.beginPath();snowCx.arc(f.x,f.y,f.r,0,6.28);snowCx.fill()});
+    snowRAF=requestAnimationFrame(loop)})();}
+// табло вокзала: строки перелистываются
+var TABLO_ROWS=['МУРМАНСК  ··:··','СОЧИ      ··:··','КАЗАНЬ    ··:··','КАЛИНИНГРАД ··','ПЕРЕУЧЁТ  ·····','ПРИБЫТИЕ  ··:··','СОЧИ      ПОСАДКА','ЗАДЕРЖКА  ·····'],tabloT=0;
+function tabloOn(on){var box=$('tablofx'),tb=$('tb');box.classList.toggle('on',!!on);clearInterval(tabloT);if(!on)return;
+  if(!tb.children.length)tb.innerHTML=TABLO_ROWS.slice(0,4).map(function(r){return '<div>'+r+'</div>'}).join('');
+  tabloT=setInterval(function(){var rows=tb.children,i=Math.random()*rows.length|0,d=rows[i];d.classList.remove('flip');void d.offsetWidth;d.classList.add('flip');
+    setTimeout(function(){d.textContent=TABLO_ROWS[Math.random()*TABLO_ROWS.length|0]},220)},1400)}
+function applyFx(src,isTable){
+  var f=FX[src]||{};
+  var on=document.querySelector('.bg.on');
+  if(!(src&&src===applyFx._last&&!isTable)){document.querySelectorAll('.bg').forEach(function(b){b.classList.remove('kb')});}
+  applyFx._last=src;
+  if(on&&f.kb&&!isTable&&!on.classList.contains('kb')){on.style.setProperty('--kbx',f.kb[0]+'%');on.style.setProperty('--kby',f.kb[1]+'%');void on.offsetWidth;on.classList.add('kb')}
+  snowAmt=f.snow||0;var sc=document.getElementById('snow');sc.classList.toggle('on',snowAmt>0);sc.style.clipPath=f.snowClip||'';
+  var g=document.getElementById('glow');g.style.background=f.glow||'none';g.classList.toggle('on',!!f.glow);
+  if(isTable){g.style.bottom='auto';g.style.height=(innerWidth>520?520:innerWidth)*1376/768+'px'}else{g.style.bottom='';g.style.height=''}
+  var tw=document.getElementById('twinkle');tw.innerHTML='';
+  (f.tw||[]).forEach(function(z){for(var i=0;i<7;i++){var e=document.createElement('i');e.style.left=(z[0]+Math.random()*z[2])+'%';e.style.top=(z[1]+Math.random()*z[3])+'%';e.style.animationDelay=(Math.random()*2.6)+'s';e.style.animationDuration=(2+Math.random()*1.6)+'s';tw.appendChild(e)}});
+  if(isTable){tw.style.height=g.style.height}else tw.style.height='';
+  var stm=document.getElementById('steam');stm.innerHTML='';
+  (f.steam||[]).forEach(function(p){for(var i=0;i<3;i++){var e=document.createElement('i');e.style.left=p[0]+'%';e.style.top=p[1]+'%';e.style.setProperty('--sx',(Math.random()*20-10)+'px');e.style.animationDelay=(Math.random()*3.2)+'s';stm.appendChild(e)}});
+  tabloOn(!!f.tablo);
+}
+
+/* ======================= ЗВУК ======================= */
+var AMB={'img/otpechatok.webp':'amb-p2-night','img/shef-2.webp':'amb-street','img/vokzal.webp':'amb-street','img/shef-3.webp':'amb-street','img/vagon-okno.webp':'amb-street','img/varezhka.webp':'amb-street','img/luzha.webp':'amb-p2-night','img/stol.webp':'amb-table'};
+// [звук, задержка мс, громкость]
+var SFX_AT={'o1_0':[['sfx-p2-lamp',150,.7]],'d1t_0':'sfx-applause','d2_0':'sfx-note','v0b_0':[['sfx-p2-scroll',200,.35]],'p0_0':[['sfx-p2-scroll',100,.4]],'p2_1':[['sfx-p2-off',100,.9]],'m0_1':'sfx-note','f0_2':[['sfx-p2-crack',300,.6]],'f2_1':[['sfx-p2-lamp',400,.4]]};
+var LOCAL2=['amb-p2-magic','sfx-p2-whoosh','amb-p2-night','sfx-p2-lamp','sfx-p2-crack','sfx-p2-scroll','sfx-p2-off'];var _sfxT=[];
+var VOICED=['k0_0','d1_ok','d1_no','d2_0','d2_1','d2_2','v2_0','t1_0','t1_1','t1_2','t2_0','t2_1','t4_0','t4_1','f1_0',F1_FINAL];
+var SND={on:false,amb:null,ambKey:'',voice:null};
+function audUrl(n){return (VOICED.indexOf(n)>=0?'audio/'+n+'.mp3?v=2':(LOCAL2.indexOf(n)>=0?A2:A1)+'audio/'+n+'.mp3?v=3')}
+var POOL={}; // элементы, «разблокированные» касанием — для звуков по таймеру (iOS не играет новые Audio вне касания)
+function aud(n){var p=POOL[n];if(p&&p.paused&&!p._busy){try{p.currentTime=0}catch(e){}return p}var a=new Audio(audUrl(n));a.preload='auto';return a}
+function unlockAudio(){['sfx-burn','amb-p2-magic','sfx-p2-whoosh','sfx-p2-lamp','sfx-p2-crack','sfx-p2-scroll','sfx-p2-off','amb-p2-night','sfx-chime','sfx-note','sfx-applause','sfx-pop'].forEach(function(n){if(POOL[n])return;var a=new Audio(audUrl(n));a.preload='auto';a.muted=true;a._busy=true;POOL[n]=a;
+  var pr=a.play();if(pr&&pr.then)pr.then(function(){a.pause();a.currentTime=0;a.muted=false;a._busy=false}).catch(function(){a.muted=false;a._busy=false});else{a.pause();a.muted=false;a._busy=false}})}
+function say(key){if(SND.voice){SND.voice.pause();SND.voice=null}if(!SND.on||!key||VOICED.indexOf(key)<0)return;var a=aud(key);a.volume=1;SND.voice=a;if(SND.amb)SND.amb.volume=.14;a.onended=function(){if(SND.amb&&SND.voice===a)SND.amb.volume=.32};a.play().catch(function(){})}
+function ambTo(key){
+  if(!SND.on){if(SND.amb){SND.amb.pause();SND.amb=null;SND.ambKey=''}return}
+  if(key===SND.ambKey)return;var old=SND.amb;SND.ambKey=key;SND.amb=null;
+  if(old){var v=old.volume,t=setInterval(function(){v-=.04;if(v<=0){clearInterval(t);old.pause()}else old.volume=v},40)}
+  if(!key)return;var a=aud(key);a.loop=true;a.volume=0;SND.amb=a;a.play().catch(function(){});
+  var v2=0,t2=setInterval(function(){v2+=.03;if(v2>=.32||SND.amb!==a){clearInterval(t2)}else a.volume=v2},50);
+}
+function sfx(n,vol){if(!SND.on)return;var a=aud(n);a.volume=vol||.7;a.play().catch(function(){})}
+// ключ озвучки: сцена.vo[строка] (если задано), иначе «сцена_строка»
+function voiceKey(){if(cur.vo){var v=val(cur.vo);return v[line]||null}return null} // только явные vo: автоключ «сцена_строка» совпадал с ключами озвучки (d2_0, t2_0, f1_0…) и реплики звучали дважды
+function soundForLine(){if(!cur)return;var key=curId+'_'+line;_sfxT.forEach(clearTimeout);_sfxT=[];var x=SFX_AT[key];
+  if(typeof x==='string')sfx(x);else if(x)x.forEach(function(e){_sfxT.push(setTimeout(function(){sfx(e[0],e[2])},e[1]))});say(voiceKey())}
+function setSound(on){SND.on=on;S.sound=on;save();$('sndbtn').textContent=on?'🔊':'🔇';
+  if(!on){if(SND.voice)SND.voice.pause();ambTo('')}else{ambTo(cur?(cur.table?'amb-table':(AMB[cur.img]||(cur.hub||cur.game?'amb-street':''))):'')}}
+
+/* ======================= ОЖИВЛЁННЫЕ КАДРЫ ======================= */
+var VID={'img/stol.webp':A1+'video/stol.mp4','img/vagon-okno.webp':'video/vagon.mp4'};
+var VID_LOOP={'img/stol.webp':1};
+var VID_START={'img/vagon-okno.webp':'p3'};
+var vidFor='';
+function vidScene(img){
+  var v=document.getElementById('vid');
+  if(!VID[img]){v.classList.remove('on');v.pause();vidFor='';return}
+  if(vidFor===img)return;
+  vidFor=img;v.classList.remove('on');v.src=VID[img];v.currentTime=0;v.loop=!!VID_LOOP[img];v.classList.toggle('top',img==='img/stol.webp');
+  v.muted=true;v.setAttribute('muted','');v.playsInline=true;
+  if(VID_START[img]&&curId!==VID_START[img]){ // зашли не с первой сцены — сразу последний кадр
+    v.onloadedmetadata=function(){v.currentTime=Math.max(0,v.duration-.05)};v.onseeked=function(){if(vidFor===img){v.pause();v.classList.add('on')}};v.load();return}
+  v.onloadedmetadata=null;v.onseeked=null;
+  v.onplaying=function(){if(vidFor===img)v.classList.add('on')};
+  var pr=v.play();if(pr&&pr.catch)pr.catch(function(){v.classList.remove('on')});
+}
+function setPH(){var h=document.getElementById('stage').clientHeight;var ph=Math.round(Math.min(250,Math.max(190,h*.27)));
+  if(document.documentElement.style.getPropertyValue('--ph')!==ph+'px')document.documentElement.style.setProperty('--ph',ph+'px')}
+addEventListener('resize',setPH);
+
+/* ======================= 3. ДВИЖОК ======================= */
+var $=function(id){return document.getElementById(id)};
+var LAND=matchMedia('(min-aspect-ratio:4/5) and (min-width:700px)');
+var panel=$('panel'),layer=$('layer'),click=$('click'),shade=$('shade');
+var cur=null,curId=null,line=0,flip=false,lastImg='',hist=[];
+var ROLE={'Ксюша':'hero','Начальница':'boss','Шеф':'chef','Шеф в дождевике':'chef','Шеф с тележкой':'chef tl','Коллега':'coll'};
+function val(v){return typeof v==='function'?v():v}
+function toast(t){var x=$('toast');x.textContent=t;x.classList.add('on');setTimeout(function(){x.classList.remove('on')},1800)}
+function setBg(src,mode,focus){
+  var bb=document.getElementById('bgBlur');if(bb)bb.style.backgroundImage=(src&&mode!=='top')?'url('+src+')':'none';
+  var a0=flip?$('bgB'):$('bgA');if(src===lastImg){a0.style.backgroundPosition=focus||'';a0.classList.toggle('top',mode==='top');return}lastImg=src;
+  var a=flip?$('bgA'):$('bgB'),b=flip?$('bgB'):$('bgA');flip=!flip;
+  a.style.backgroundImage=src?'url('+src+')':'none';a.classList.toggle('top',mode==='top');a.style.backgroundPosition=focus||'';
+  a.classList.add('on');b.classList.remove('on');
+}
+var TABLE_ROWS=[492,591,711,856,1028,1210];
+function tableHTML(){
+  function edges(y){var f=(y-440)/(1335-440);return [235+(8-235)*f,560+(762-560)*f]}
+  var h='<div class="table">',n=0;
+  TABLE_ROWS.forEach(function(y,i){
+    var e=edges(y),w=e[1]-e[0];
+    [e[0]+w*.2,e[1]-w*.2].forEach(function(cx){
+      var cl=i<2,num=cl?0:(++n);
+      var size=w*(cl?.30:.25)/768*100;
+      var inner='';
+      if(num===1){inner='<img src="img/blyudo-1-krug.webp" alt="" style="position:absolute;left:19%;top:12%;width:62%;border-radius:50%">'+(P1.stars&&P1.stars.g1?'<span class="star">★</span>':'')}
+      else if(num===2){inner='<img src="img/blyudo-2-krug.webp" alt="Фальшивый заяц" style="position:absolute;left:19%;top:12%;width:62%;border-radius:50%">'+(P2.stars&&P2.stars.g2===true?'<span class="star">★</span>':'')}
+      else if(!cl)inner='<span class="q">?</span>';
+      h+='<div class="place'+(num===3?' cur':'')+'" style="left:'+(cx/768*100)+'%;top:'+(y/1376*100)+'%;width:'+size+'%">'+
+        '<img src="img/'+(cl?'klosh':'tarelka')+'.webp" alt="">'+inner+'</div>';
+    });
+  });
+  return h+'</div><div class="counter">Блюд: <b>2/8</b> · ⭐ <b>'+starCount()+'</b> · До НГ: <b>'+daysLeft()+'</b></div>';
+}
+function starCount(){var n=0,k;if(P1.stars)for(k in P1.stars)if(P1.stars[k]===true)n++;if(P2.stars)for(k in P2.stars)if(P2.stars[k]===true)n++;for(k in S.stars)if(S.stars[k]===true)n++;return n}
+function daysLeft(){var d=Math.ceil((new Date(2027,0,1)-new Date())/864e5);return Math.max(d,0)+' '+plural(d,'день','дня','дней')}
+function plural(n,a,b,c){n=Math.abs(n)%100;var m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function go(id,ln,fromBack){
+  if(window._gameStop){window._gameStop();window._gameStop=null}
+  if(!fromBack&&curId)hist.push({id:curId,line:line});
+  if(STORY[id].table&&after3()&&S.guess.g3&&!S.rev3&&id!=='rev3'){S.rev3=true;S.stars.g3=g3Ok(S.guess.g3);save();STORY.rev3.next=id;id='rev3'}
+  curId=id;cur=STORY[id];line=ln||0;S.scene=id;if(cur.end)S.done=true;S.seen=S.seen||{};S.seen[id]=1;dosUpdate();save();
+  $('restart').hidden=(id==='start');$('bookbtn').hidden=(id==='start');var sb=$('sndbtn');sb.style.right=($('restart').hidden?10:($('restart').offsetWidth+16))+'px';setTimeout(rowTop,0);$('fairbtn').hidden=!(S.seen&&S.seen.v1)||id==='start'||id==='hub'||id==='v0'||id==='v0b'||id==='v1'||id==='open'||!!cur.game;
+  layer.innerHTML='';
+  var st=$('stage');st.classList.remove('veil','flicker','blackout','lightup');
+  if(cur.burn){return burnScene(cur)}
+  if(cur.game){return GAMES[cur.game](cur)}
+  if(cur.list){return listScene(cur)}
+  if(cur.hub){return hubScene()}
+  if(cur.open){return openScene(cur)}
+  if(cur.table){vidScene('img/stol.webp');setBg('img/stol.webp','top');layer.innerHTML=tableHTML();applyFx('img/stol.webp',true);ambTo('amb-table')}
+  else{setBg(cur.img,cur.mode||null,cur.focus);applyFx(cur.img,false);vidScene(cur.img);ambTo(AMB[cur.img]||'')}
+  st.classList.toggle('veil',!!cur.veil);st.classList.toggle('flicker',!!cur.flicker);
+  if(cur.lightup&&!fromBack&&!ln){void st.offsetWidth;st.classList.add('lightup')}
+  st.classList.toggle('cardmode',!!cur.card);shade.style.height=(cur.table&&(cur.html||cur.input))?'80%':'';
+  if(cur.card)layer.innerHTML+=val(cur.card);
+  render();
+}
+function render(){
+  var c=cur,h='';
+  if(c.onLine)c.onLine(line);
+  var who=val(c.who);if(who){var cls=ROLE[who]||'';h+='<div class="who '+cls+'">'+esc(who)+'</div>'}
+  var lines=(val(c.text)||[]).map(val);
+  if(c.html)h+='<div class="txt">'+c.html+'</div>';
+  if(lines.length)h+='<div class="txt">'+lines[line]+'</div>';
+  var last=line>=lines.length-1;
+  click.style.display='none';
+  if(lines.length&&!last){h+='<button class="nextbtn" id="nx" aria-label="Дальше">➜</button>';click.style.display='block'}
+  else if(c.choices&&!c._picked){var CHs=val(c.choices);c._ch=CHs;h+='<div class="choices">'+CHs.map(function(ch,i){return '<button class="btn" data-i="'+i+'">'+ch.text+'</button>'}).join('')+'</div>'}
+  else if(c.quiz){h+='<div class="txt">'+c.quiz.q+'</div><div class="choices">'+c.quiz.opts.map(function(o,i){return '<button class="btn" data-q="'+i+'">'+o+'</button>'}).join('')+'</div>'}
+  else if(c.input){h+='<input class="field" id="fld" maxlength="40" placeholder="'+c.input.ph+'" autocomplete="off"><div class="choices"><button class="btn main" id="ok">'+c.input.btn+'</button></div>'}
+  else if(c.end){h+='<div class="choices"><button class="btn" id="again" style="text-align:center">↻ Пройти часть заново<br><small style="font-weight:500;color:#BFAFA3">билеты и игры сбросятся, звёзды и догадки сохранятся</small></button></div>'}
+  else{if(c.extra)h+=val(c.extra);h+='<button class="nextbtn" id="nx" aria-label="Дальше">➜</button>';click.style.display='block'}
+  if(hist.length&&!c.end)h+='<button class="back" id="bk">‹ назад</button>';
+  panel.innerHTML=h;
+  if(!c.end)soundForLine();
+  var bk=$('bk');if(bk)bk.onclick=function(e){e.stopPropagation();back()};
+  var nx=$('nx');if(nx)nx.onclick=function(e){e.stopPropagation();click.onclick()};
+  setPH();
+  if(!LAND.matches){var ph0=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ph'))||200;var need=panel.offsetHeight+110;
+    shade.style.height=(cur.table&&(cur.html||cur.input))?'80%':(need>ph0+70?need+'px':'')}
+  panel.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){var ch=(c._ch||val(c.choices))[+b.dataset.i];if(ch.go){go(ch.go);return}}});
+  panel.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var q=c.quiz,r=(+b.dataset.q===q.right);S.stars[q.key]=(S.stars[q.key]===true)?true:r;save();STORY['_q']={table:true,who:c.who,text:[r?q.ok:q.bad],next:c.next};go('_q')}});
+  var ok=$('ok');if(ok){var f=$('fld');if(S.guess[c.input.key])f.value=S.guess[c.input.key];
+    setTimeout(function(){try{f.focus()}catch(e){}},300);
+    f.onkeydown=function(e){if(e.key==='Enter')ok.click()};
+    ok.onclick=function(){var v=f.value.trim();if(!v){toast('Напиши хоть что-нибудь');return}
+      S.guess[c.input.key]=v;toast('Сдано! Ответ — 8 декабря');save();go(c.next)}}
+  var ag=$('again');if(ag)ag.onclick=function(){if(confirm(RESET_TXT))restart()};var tf=$('tofair');if(tf)tf.onclick=function(){go('hub')};
+  var ol=$('openlist');if(ol)ol.onclick=function(){go('list3')};
+  var sl=$('savelink');if(sl)sl.onclick=saveLink;
+  var tb=$('tobook');if(tb)tb.href=BOOK;
+}
+// какие ответы засчитываются
+function normG(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
+function g2Ok(v){v=normG(v);return /фальшив|заяц|зайц|рулет|митлоф|хлебец/.test(v)}  // как во второй части
+function g3Ok(v){v=normG(v);return /чвишт|мчад/.test(v)||(/кукуруз/.test(v)&&/лепеш|пышк|оладь|сыр/.test(v))||(/лепеш|пышк/.test(v)&&/сыр/.test(v))}
+// «сейчас»: для проверки ?now=2026-12-08T12:00 (только file:// и localhost)
+var NOW=(function(){var m=location.search.match(/[?&]now=([\d\-T:]+)/);if(m&&(location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){var d=new Date(decodeURIComponent(m[1]));if(!isNaN(d))return d}return new Date()})();
+var LESSON3=Date.UTC(2026,11,8,7,0); // 8 декабря 10:00 МСК
+function after3(){return NOW.getTime()>=LESSON3}
+// звезда за блюдо второй части — пишется во вторую часть, как в части 2 за первую
+function star2(){try{var o=JSON.parse(localStorage.getItem('lh2-kvest-p2')||'{}')||{};o.stars=o.stars||{};if(o.stars.g2!==true){o.stars.g2=true;localStorage.setItem('lh2-kvest-p2',JSON.stringify(o))}P2.stars=o.stars}catch(e){}}
+click.onclick=function(){
+  var lines=(val(cur.text)||[]);var atLast=line>=lines.length-1;
+  if(cur.game||cur.list||cur.hub||cur.open||(atLast&&(cur.quiz||cur.input||(cur.choices&&!cur._picked))))return;
+  if(line<lines.length-1){hist.push({id:curId,line:line});line++;render();return}
+  if(cur.next)go(val(cur.next));
+};
+function back(){
+  var h=hist.pop();if(!h)return;
+  if(h.id===curId){line=h.line;render()}else{S.done=false;go(h.id,h.line,true)}
+}
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')back();if((e.key==='ArrowRight'||e.key===' ')&&click.style.display!=='none'){e.preventDefault();click.click()}});
+function burnStartSound(){if(!SND.on)return;sfx('sfx-burn',.55);ambTo('amb-p2-magic')}
+function burnScene(c){
+  vidScene('');setBg('');applyFx('',false);ambTo('');panel.innerHTML='';click.style.display='none';burnStartSound();
+  var d=document.createElement('div');d.className='burn'+(c.quiet?' quiet':'');
+  d.innerHTML=(c.pre?'<div class="pre" id="pre">'+c.pre+'</div>':'')+c.burn.map(function(l){return '<p>'+l.split(' ').map(function(w){return '<span style="white-space:nowrap">'+w.split('').map(function(ch){return '<span class="c">'+ch+'</span>'}).join('')+'</span>'}).join(' ')+'</p>'}).join('')+'<button class="nextbtn" id="btap" style="opacity:0;transition:opacity .6s" aria-label="Дальше">➜</button>';
+  layer.appendChild(d);
+  var cs=[].slice.call(d.querySelectorAll('.c')),t=c.pre?1600:300;
+  if(c.pre)setTimeout(function(){var e=$('pre');if(e)e.classList.add('on')},200);
+  var timers=[],firsts=[].slice.call(d.querySelectorAll('p')).map(function(pp){return pp.querySelector('.c')});
+  cs.forEach(function(ch){t+=35+Math.random()*35;if(ch.textContent==='—'||ch.textContent==='.')t+=250;if(firsts.indexOf(ch)>=0){t+=200;timers.push(setTimeout(function(){sfx('sfx-p2-whoosh',.6)},t))}timers.push(setTimeout(function(){ch.classList.add('on')},t))});
+  var ready=false;
+  function finish(){timers.forEach(clearTimeout);cs.forEach(function(ch){ch.classList.add('on')});var e=$('pre');if(e)e.classList.add('on');var bt=$('btap');if(bt)bt.style.opacity=1;ready=true}
+  timers.push(setTimeout(finish,t+500));
+  d.onclick=function(){if(!ready){finish();return}d.onclick=null;d.classList.add('slam');setTimeout(function(){go(c.next)},600)};
+}
+
+/* ======================= ВОКЗАЛ (хаб) ======================= */
+// точки на кадре вокзала (в % от картинки 768×1376)
+var SPOTS=[
+ {id:'kas',x:10,y:55,t:'Касса',key:'kas'},
+ {id:'kam',x:39,y:50,t:'Камера хранения',key:'kam'},
+ {id:'tablo',x:72,y:30,t:'Табло'},
+ {id:'lock',x:65,y:57,t:'🔒 Турникет',lock:true},
+ {id:'nos',x:45,y:69,t:'Носильщик'},
+ {id:'buf',x:84,y:63,t:'Буфетчица',key:'buf',edge:true},
+ {id:'bufet',x:88,y:46,t:'Буфет',edge:true}];
+function hubScene(){
+  var st=$('stage');st.classList.remove('cardmode');vidScene('');setBg('img/vokzal.webp','top');applyFx('img/vokzal.webp',false);ambTo('amb-street');
+  layer.innerHTML='<div class="fair">'+SPOTS.map(function(p){return '<div class="spot'+(p.key&&S.keys[p.key]?' done':'')+(p.lock?' lockspot'+(keysN()?' ready':''):'')+'" data-s="'+p.id+'" style="left:'+p.x+'%;top:'+p.y+'%"><b'+(p.edge?' style="transform:translateX(-80%)"':'')+'>'+p.t+(p.key&&S.keys[p.key]?' ✓':'')+'</b></div>'}).join('')+'</div>';
+  var n=keysN();
+  var opened=!!(S.seen&&S.seen.t0);
+  var msg=n===0?'Нажми на любого — поговорим. И руку протянем.':opened?'Перронный у нас. Можно поиграть ещё — для азарта, или вернуться к истории.':'Перронный есть! Турникет откроется. А можно ещё поиграть — для азарта.';
+  panel.innerHTML='<div class="who hero">Ксюша</div><div class="txt">'+msg+'</div><div class="keys"><span class="'+(n?'on':'')+'" style="font:700 15px Inter,sans-serif;filter:none;opacity:1;color:#E9C98E">Перронный: '+(n?'🎫':'—')+'</span>'+(n?'<small style="font:500 12px Inter,sans-serif;color:#BFAFA3;align-self:center">Билетов: '+n+' из 3</small>':'')+'</div>'+(hist.length?'<button class="back" id="bk">‹ назад</button>':'');
+  click.style.display='none';setPH();shade.style.height='';
+  var bk=$('bk');if(bk)bk.onclick=function(e){e.stopPropagation();back()};
+  layer.querySelectorAll('[data-s]').forEach(function(el){el.onclick=function(){var id=el.dataset.s;if(id==='lock'){go(keysN()>=1?'lockask':'lock');return}go(id)}});
+}
+function bestTxt(k){var b=S.best[k];return b===undefined?'':' Твой лучший результат: '+b+' '+plural(b,'секунда','секунды','секунд')+' в запасе.'}
+function setBest(k,v){if(S.best[k]===undefined||v>S.best[k]){S.best[k]=v;save()}}
+function giveKey(k,next){window._replay=!!S.keys[k];if(!S.keys[k]){S.keys[k]=true;save();sfx('sfx-chime',.6);toast(keysN()===1?'🎫 Перронный билет! Турникет откроется':'🎫 Билет в коллекцию ('+keysN()+' из 3)')}go(next)}
+function openScene(c){
+  hubScene();layer.querySelectorAll('[data-s]').forEach(function(el){el.onclick=null});panel.innerHTML='<div class="who hero">Ксюша</div><div class="txt">Билет — в турникет…</div>';
+  sfx('sfx-pop',.7);
+  var ls=document.createElement('div');ls.className='leafstorm';var L=['❄️','🎫','❄️','❄️','🎫'];
+  for(var i=0;i<40;i++){var e=document.createElement('i');e.textContent=L[i%5];var a=Math.random()*6.28,r=40+Math.random()*70;
+    e.style.left='69%';e.style.top='40%';e.style.setProperty('--dx',Math.cos(a)*r+'vw');e.style.setProperty('--dy',Math.sin(a)*r+'vh');e.style.setProperty('--rot',(Math.random()*720-360)+'deg');e.style.animationDelay=(Math.random()*.7)+'s';ls.appendChild(e)}
+  $('stage').appendChild(ls);
+  setTimeout(function(){ls.remove();go(c.next)},2400);
+}
+
+/* ======================= ДОСЬЕ ======================= */
+function reached(id){if(S.done||(S.seen&&S.seen[id]))return true;return false}
+var DOS=[
+ {k:'otp',at:'o1',t:'Отпечаток',f:function(){return ['Через минуту после «Не верь тем, у кого холодные руки» дали свет.','На стекле, с той стороны, — отпечаток ладони в инее. Пятый этаж.']},q:'Кто-то стоял на пятом этаже?'},
+ {k:'ticket',at:'d2',t:'Билет',f:function(){return ['Размокший картонный билет от Шефа в дождевике: «Отпр. 14:15. Стоянка 15 мин».','«Вам на вокзал. Иди на запах пирогов».']},q:'Куда идёт поезд в 14:15?'},
+ {k:'vokzal',at:'v0',t:'Вокзал',f:function(){return ['Буфет «на переучёте», под табличкой — тёплая крошка.','На перрон — только с перронным билетом.',keysN()?'Перронный у нас. Билетов: '+keysN()+' из 3.':'Перронный — у кого-то из здешних.']},q:'Кто держит буфет, но в нём не сидит?'},
+ {k:'chef3',at:'t1',t:'Шеф с тележкой',f:function(){return ['Серое пальто, шарф до носа, термос. Зевает.','«Ни дождь, ни снег. Красота. Моя любимая погода».','Варежки не снимает: «Принцип».','Тесто не месит, не раскатывает, не ждёт. «Пятнадцать минут — и пирог».']},q:'Почему он не снимает варежки?'},
+ {k:'dish3',at:'t2c',t:'Блюдо восьмого декабря',f:function(){var a=['«Тесто не мешу. Не раскатываю. Не жду». Пирог — за стоянку поезда.'];if(after3()){a.push((S.guess.g3?'Твоя догадка: <span class="dok">'+esc(S.guess.g3)+'</span> · ':'')+'Ответ: <b>чвиштари</b> — кукурузные лепёшки с сыром'+(S.stars.g3?' ⭐':''))}else if(S.guess.g3)a.push('Моя догадка: <span class="dok">'+esc(S.guess.g3)+'</span> — ответ 8 декабря.');return a},q:'Что я хочу запомнить к уроку?'},
+ {k:'abduct',at:'p3b',t:'Похищение',f:function(){return ['Поезд на Сочи, 14:15.','Шеф и коллега в одном вагоне. Шеф стучал по стеклу, она махала ручкой.','Варежку он успел бросить в форточку.']},q:'Куда и зачем она его везёт?'},
+ {k:'cold',at:'f0',t:'Холодные руки',f:function(){return ['Отпечаток ладони в инее на окне.','Шеф в дождевике — ледяная рука, «от луж».','Вокзал — у всех тёплые.','Шеф с тележкой — варежки не снимает.','Коллега — иней от пальцев, лужица, замёрзший кофе.']},q:'У кого холодные руки?'}
+];
+function dosCount(){return DOS.filter(function(d){return reached(d.at)}).length}
+function dosUpdate(){var b=$('dosbtn');if(!b)return;var n=dosCount();b.hidden=!n||curId==='start';
+  if(S.dosN!==undefined&&n>S.dosN){b.classList.add('new');toast('📁 В досье новая карточка')}S.dosN=Math.max(S.dosN||0,n)}
+function dosOpen(){S.notes=S.notes||{};var h='<div class="dwrap"><div class="dhead"><div class="dtitle">📁 Досье</div><button class="dclose" id="dclose">Закрыть ✕</button></div><div class="dsub">Улики, которые мы нашли. Записывай свою версию — она сохранится.</div>';
+  DOS.forEach(function(d){if(!reached(d.at)){h+='<div class="dcard lock"><h4>🔒 ???</h4><small>Откроется по ходу истории</small></div>';return}
+   h+='<div class="dcard"><h4>'+d.t+'</h4><ul>'+d.f().map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><div class="dq">'+d.q+'</div><textarea data-k="'+d.k+'" placeholder="Моя версия…"></textarea></div>'});
+  var box=$('dos');box.innerHTML=h+'</div>';box.hidden=false;box.scrollTop=0;$('dosbtn').classList.remove('new');
+  box.querySelectorAll('textarea').forEach(function(t){t.value=S.notes[t.dataset.k]||'';t.oninput=function(){S.notes[t.dataset.k]=t.value;save()}});
+  $('dclose').onclick=function(){box.hidden=true}}
+function rowTop(){var x=10;['dosbtn','bookbtn','fairbtn'].forEach(function(i){var e=$(i);if(e.hidden)return;e.style.top='calc(env(safe-area-inset-top) + 46px)';e.style.right=x+'px';x+=e.offsetWidth+6})}
+addEventListener('resize',rowTop);
+$('dosbtn').onclick=dosOpen;$('bookbtn').href=BOOK;$('bookbtn').onclick=function(){if(window._gameStop){window._gameStop();window._gameStop=null}save()};$('fairbtn').onclick=function(){if(window._gameStop){window._gameStop();window._gameStop=null}go('hub')};
+var RESET_TXT='Пройти часть заново? Билеты и игры сбросятся, звёзды и догадки сохранятся.';
+function restart(){hist=[];curId=null;S={name:S.name,sound:S.sound,scene:'start',guess:S.guess,stars:S.stars,keys:{},best:{},notes:S.notes,dosN:0,done:false};save();lastImg='';go('start')}
+$('restart').onclick=function(){if(confirm(RESET_TXT))restart()};
+
+/* ======================= 4. СПИСОК ПРОДУКТОВ ======================= */
+// СЮДА — состав от Шкоды. Формат строки: ['Продукт','количество','пояснение (необязательно)'].
+// Пока items пустой — на месте списка заглушка «Список продуктов — скоро», кнопки «картинкой/текстом» скрыты.
+var LIST3={title:'Продукты к 8 декабря',sub:'на 4 порции',note:'Урок 8 декабря · тариф «Тема»',sign:'Я всегда успеваю.',items:[
+ ['Кукурузная мука','250 г','нет — кукурузная крупа, смолотая в кофемолке'],
+ ['Сыр сулугуни','400 г','или имеретинский; брынзу — пополам с моцареллой'],
+ ['Йогурт натуральный без добавок','200 г','или мацони, кефир'],
+ ['Яйца','5 шт.'],
+ ['Молоко','450 мл'],
+ ['Сахар','250 г'],
+ ['Мука пшеничная','260 г'],
+ ['Какао-порошок','4 ст. л.'],
+ ['Растительное масло','200 мл','+ для жарки'],
+ ['Сливочное масло','50 г'],
+ ['Кукурузный крахмал','25 г'],
+ ['Разрыхлитель и сода','','разрыхлитель 1 ст. л., сода ½ ч. л., ваниль'],
+ ['Форма 20×20 см','','стеклянная или силиконовая']]};
+
+/* ======================= 5. ИГРЫ ======================= */
+function shell(html,bg){
+  vidScene('');setBg(bg||'img/vokzal.webp',null);applyFx('',false);$('stage').classList.add('cardmode');click.style.display='none';
+  layer.innerHTML='<div class="game">'+(hist.length?'<button class="back" id="gbk" style="position:static;margin:0 0 8px">‹ назад</button>':'')+html+'</div>';panel.innerHTML='';var gb=document.getElementById('gbk');if(gb)gb.onclick=function(){if(window._gameStop)window._gameStop();back()};
+  document.documentElement.style.setProperty('--ph','0px');
+}
+var GAMES={
+ // ---- кассирша: табло, решение единственное (проверено перебором) ----
+ tablo:function(c){
+  ambTo('amb-street');
+  var TR=[['mur','МУРМАНСК',3,'14:00'],['soc','СОЧИ',2,'14:15'],['kaz','КАЗАНЬ',1,'14:30'],['kal','КАЛИНИНГРАД',4,'14:45']];
+  var PL=['—','1','2','3','4'],TM=['—','14:00','14:15','14:30','14:45'],st={},hints=0,miss=0;
+  TR.forEach(function(r){st[r[0]]={p:0,t:0,lock:false}});
+  shell('<div class="gt"><span class="who">Кассирша</span><div style="font-weight:800;color:#E9C98E;margin:2px 0 6px">Шеф с тележкой уезжает в 14:15. На какую платформу бежать?</div><div>Четыре поезда, четыре платформы (1–4, считая от здания), отправление 14:00 / 14:15 / 14:30 / 14:45.</div><ol>'+
+   '<li>Мурманский всегда уходит раньше сочинского, а сочинский — раньше казанского.</li>'+
+   '<li>Сочинский и мурманский стоят на соседних платформах — проводницы через пути чай друг другу носят.</li>'+
+   '<li>Калининградский или стоит на четвёртой, или уходит первым, в 14:00. Но не то и другое сразу.</li>'+
+   '<li>Казанский стоит ближе к зданию, чем сочинский.</li>'+
+   '<li>С первой платформы поезд уходит в 14:30.</li>'+
+   '<li>Мурманский на вторую никогда не ставят — там сквозняк, а им и так холодно.</li></ol><small>Черновик-табло ниже: нажимай на клетки, чтобы перебирать варианты. Ответ — кнопкой платформы.</small></div>'+
+   '<div class="board" id="board"></div>'+
+   '<div class="gt" style="margin-top:4px"><b>Шеф с тележкой уезжает в 14:15. Твоя платформа:</b><div class="plats" id="plats">'+[1,2,3,4].map(function(n){return '<button class="btn" data-p="'+n+'">'+n+'</button>'}).join('')+'</div></div>'+
+   '<button class="btn" id="hint" style="margin-top:8px;text-align:center">Подсказка — заполнить строку</button><div class="gmsg" id="gmsg"></div>','img/vokzal.webp');
+  function draw(){$('board').innerHTML='<div class="brow bh"><span>Поезд</span><span>Платф.</span><span>Отпр.</span></div>'+TR.map(function(r){var s=st[r[0]];
+     return '<div class="brow"><span class="bn">'+r[1]+'</span><span class="bc'+(s.lock?' lock':'')+'" data-r="'+r[0]+'" data-f="p">'+PL[s.p]+'</span><span class="bc'+(s.lock?' lock':'')+'" data-r="'+r[0]+'" data-f="t">'+TM[s.t]+'</span></div>'}).join('');
+   $('board').querySelectorAll('.bc').forEach(function(b){b.onclick=function(){var s=st[b.dataset.r];if(s.lock)return;s[b.dataset.f]=(s[b.dataset.f]+1)%5;draw()}})}
+  $('hint').onclick=function(){var r=TR.filter(function(r){var s=st[r[0]];return !s.lock&&!(PL[s.p]==String(r[2])&&TM[s.t]===r[3])})[0]||TR.filter(function(r){return !st[r[0]].lock})[0];if(!r)return;
+    st[r[0]]={p:r[2],t:TM.indexOf(r[3]),lock:true};hints++;draw();$('gmsg').innerHTML='Подсказка: <b>'+r[1]+'</b> — платформа '+r[2]+', '+r[3]+'.'};
+  $('plats').querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var p=+b.dataset.p;
+    if(p!==2){miss++;b.classList.add('bad');$('gmsg').innerHTML='Не сходится: на '+p+'-й стоит другой поезд. Перечитай подсказки — или возьми подсказку.';return}
+    b.classList.add('okp');$('plats').querySelectorAll('.btn').forEach(function(x){x.disabled=true});
+    TR.forEach(function(r){st[r[0]]={p:r[2],t:TM.indexOf(r[3]),lock:true}});draw();
+    $('gmsg').innerHTML='<b>'+(miss||hints?'Вторая! Сочинский, 14:15. Сошлось.':'Вторая — с первого раза! Сочинский, 14:15.')+'</b><button class="btn main" id="xgo" style="margin-top:10px">'+(S.keys.kas?'К кассе ▸':'Сказать кассирше ▸')+'</button>';
+    $('xgo').onclick=function(){giveKey('kas','kas_ok')}}});
+  draw();
+ },
+ // ---- кладовщик: пары «продукт — чем заменить в тесте» за 60 секунд ----
+ pairs:function(c){
+  ambTo('amb-street');
+  var PAIRS=[[['🥛','Кефир'],['🫙','Простокваша']],[['🥣','Сметана'],['🍨','Густой греческий йогурт']],[['🧁','Разрыхлитель'],['🍋','Сода с лимонным соком']],[['🍼','Молоко'],['💧','Сухое молоко с водой']],[['🍬','Сахар'],['🍯','Мёд']],[['🧈','Сливочное масло'],['🏺','Топлёное масло']]],TIME=60;
+  shell('<div class="gt"><span class="who">Кладовщик</span><div>Двенадцать ячеек. В каждой — продукт. Открывай по две: <b>продукт и чем его заменить в тесте</b> — это пара. Собери все шесть за <b>'+TIME+' секунд</b>.</div></div>'+
+   '<div class="hud" style="position:static;margin-top:10px"><span id="cnt">0 / 6</span><span id="tm">'+TIME+'</span></div>'+
+   '<div class="lockers" id="lks"></div><button class="btn main" id="gobtn">Открыть камеру!</button><div class="gmsg" id="gmsg"></div>','img/vokzal.webp');
+  var cards=[],open=[],got=0,left=TIME,run=false,tick,busy=false;
+  function build(){cards=[];PAIRS.forEach(function(p,i){cards.push({pair:i,e:p[0][0],t:p[0][1]});cards.push({pair:i,e:p[1][0],t:p[1][1]})});cards.sort(function(){return Math.random()-.5});
+    $('lks').innerHTML=cards.map(function(cd,k){return '<div class="lk" data-k="'+k+'">'+(k+1)+'</div>'}).join('');
+    $('lks').querySelectorAll('.lk').forEach(function(el){el.onclick=function(){tap(el)}})}
+  function show(el,cd){el.classList.add('open');el.innerHTML='<div class="e">'+cd.e+'</div><span>'+cd.t+'</span>'}
+  function hide(el){el.classList.remove('open','bad');el.textContent=+el.dataset.k+1}
+  function tap(el){if(!run||busy||el.classList.contains('open')||el.classList.contains('ok'))return;var cd=cards[+el.dataset.k];show(el,cd);open.push(el);
+    if(open.length<2)return;var a=open[0],b=open[1],ca=cards[+a.dataset.k],cb=cards[+b.dataset.k];open=[];
+    if(ca.pair===cb.pair){a.classList.remove('open');b.classList.remove('open');a.classList.add('ok');b.classList.add('ok');got++;$('cnt').textContent=got+' / 6';sfx('sfx-pop',.5);if(got===6)win()}
+    else{busy=true;a.classList.add('bad');b.classList.add('bad');setTimeout(function(){hide(a);hide(b);busy=false},750)}}
+  function stop(){run=false;clearInterval(tick)}
+  function lose(){stop();$('gmsg').innerHTML='Время! Кладовщик закрывает ячейки. Ещё раз?'}
+  function win(){stop();setBest('kam',left);$('gmsg').innerHTML='<b>Так это не багаж, это рецепт…</b><ul class="pairs-done">'+PAIRS.map(function(p){return '<li>'+p[0][1]+' → '+p[1][1].toLowerCase()+'</li>'}).join('')+'</ul><button class="btn main" id="xgo" style="margin-top:10px">'+(S.keys.kam?'К камере хранения ▸':'Взять билет ▸')+'</button>';$('xgo').onclick=function(){giveKey('kam','kam_ok')}}
+  $('gobtn').onclick=function(){if(run)return;build();open=[];busy=false;got=0;left=TIME;$('cnt').textContent='0 / 6';$('tm').textContent=left;$('gmsg').textContent='';this.textContent='Ещё раз';run=true;
+    tick=setInterval(function(){left--;$('tm').textContent=left;if(left<=0)lose()},1000)};
+  build();
+  window._gameStop=stop;
+ },
+ // ---- буфетчица: «на глаз», 8 вопросов за 45 секунд ----
+ eye:function(c){
+  ambTo('amb-street');
+  var Q=[['Стакан муки (250 мл)',['около 160 г','около 250 г','около 80 г']],['Стакан сахара (250 мл)',['около 200 г','около 120 г','около 320 г']],['Стакан воды (250 мл)',['250 г','150 г','400 г']],['Яйцо без скорлупы',['около 50 г','около 20 г','около 100 г']],
+         ['Пачка сливочного масла',['180 г','50 г','500 г']],['Чайная ложка соли',['7–10 г','1–2 г','около 30 г']],['Столовая ложка растительного масла',['около 17 г','около 5 г','около 50 г']],['Щепотка соли',['около 1 г','около 10 г','около 25 г']]],TIME=45;
+  shell('<div class="gt"><span class="who">Буфетчица</span><div>Весы сломались. Сколько весит? Выбирай <b>на глаз</b>. <b>8 вопросов за '+TIME+' секунд</b>, ошибка — минус 3 секунды.</div></div>'+
+   '<div class="hud" style="position:static;margin-top:10px"><span id="cnt">0 / 8</span><span id="tm">'+TIME+'</span></div>'+
+   '<div class="eyeq" id="eyeq">Готова?</div><div class="eyeo" id="eyeo"></div><button class="btn main" id="gobtn" style="margin-top:10px">Поехали!</button><div class="gmsg" id="gmsg"></div>','img/vokzal.webp');
+  var order=[],qi=0,got=0,left=TIME,run=false,tick,lockq=false;
+  function ask(){if(got>=Q.length){win();return}var q=Q[order[got]];lockq=false;$('eyeq').textContent=q[0];
+    var opts=q[1].map(function(t,i){return {t:t,ok:i===0}}).sort(function(){return Math.random()-.5});
+    $('eyeo').innerHTML=opts.map(function(o){return '<button class="btn" data-ok="'+(o.ok?1:0)+'">'+o.t+'</button>'}).join('');
+    $('eyeo').querySelectorAll('.btn').forEach(function(b){b.onclick=function(){if(!run||lockq||b.disabled)return;
+      if(b.dataset.ok==='1'){lockq=true;b.classList.add('okp');got++;$('cnt').textContent=got+' / 8';setTimeout(function(){if(run)ask()},280)}
+      else{b.classList.add('bad');b.disabled=true;left=Math.max(0,left-3);$('tm').textContent=left;if(left<=0)lose()}}})}
+  function stop(){run=false;clearInterval(tick)}
+  function lose(){stop();$('eyeq').textContent='Время!';$('eyeo').innerHTML='';$('gmsg').innerHTML='Весы бы не ошиблись. А глаз натренируется — ещё раз?';$('gobtn').style.display='block'}
+  function win(){stop();setBest('buf',left);$('eyeq').textContent='Все восемь!';$('eyeo').innerHTML='';$('gmsg').innerHTML='<b>Глаз-алмаз.</b><button class="btn main" id="xgo" style="margin-top:10px">'+(S.keys.buf?'К буфетчице ▸':'Взять билет ▸')+'</button>';$('xgo').onclick=function(){giveKey('buf','buf_ok')}}
+  $('gobtn').onclick=function(){if(run)return;order=Q.map(function(q,i){return i}).sort(function(){return Math.random()-.5});got=0;left=TIME;$('cnt').textContent='0 / 8';$('tm').textContent=left;$('gmsg').textContent='';this.textContent='Ещё раз';this.style.display='none';run=true;ask();
+    tick=setInterval(function(){left--;$('tm').textContent=left;if(left<=0)lose()},1000)};
+  window._gameStop=stop;
+ },
+ // ---- догони поезд: тапать; догнать нельзя, в конце прилетает варежка ----
+ run:function(c){
+  ambTo('amb-street');
+  shell('<div class="gt"><span class="who hero">Ксюша</span><div>Поезд трогается! <b>Жми «Беги!» часто-часто</b> — догоняем вагон.</div></div>'+
+   '<div class="field run" id="rf"><div class="hud"><span id="dist">До вагона: 20 м</span><span id="rtm"></span></div><div class="lamp" style="left:30%"></div><div class="lamp" style="left:75%"></div><div class="rail"></div><div class="train" id="train">🚃🚃🚃🚃🚃</div><div class="runner" id="runner">🏃‍♀️</div><div class="gap"><b id="gapb"></b></div></div>'+
+   '<button class="btn main" id="runbtn">Беги!</button><div class="gmsg" id="gmsg"></div>','img/vagon-okno.webp');
+  var rf=$('rf'),train=$('train'),runner=$('runner'),gap=20,t=0,ph='wait',lt=0,raf,last=0,obT=0,obs=[],OB=[['🧳','чемодан!'],['🐦','голуби!'],['🛒','тележка!']];
+  function draw(){train.style.left=(22+gap*3)+'%';$('gapb').style.width=Math.max(0,Math.min(100,100-gap*4.5))+'%';
+    $('dist').textContent=ph==='leave'||ph==='end'?'Не догнать…':gap<4?'Почти!..':'До вагона: '+Math.round(gap)+' м'}
+  function pop(x,txt){var p=document.createElement('div');p.className='pop';p.style.left=x+'%';p.style.bottom='34%';p.textContent=txt;rf.appendChild(p);setTimeout(function(){p.remove()},600)}
+  function tap(e){if(e)e.preventDefault();if(ph==='wait'){ph='run';$('runbtn').textContent='Беги! Беги!';last=0;raf=requestAnimationFrame(loop)}
+    if(ph!=='run')return;gap=Math.max(2.5,gap-1.15);runner.classList.remove('hop');void runner.offsetWidth;runner.classList.add('hop');draw()}
+  function loop(ts){var dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
+    if(ph==='run'){t+=dt;gap=Math.max(2.5,gap+(1.6+.5*t)*dt);obT+=dt;
+      if(obT>1.3){obT=0;var o=OB[Math.random()*OB.length|0],el=document.createElement('div');el.className='obst';el.textContent=o[0];el.style.left='104%';rf.appendChild(el);obs.push({el:el,x:104,txt:o[1],hit:false})}
+      if(t>=9){ph='leave';lt=0;$('runbtn').disabled=true}}
+    else if(ph==='leave'){lt+=dt;gap+=(6+lt*30)*dt;if(lt>1.3){ph='end';mitten()}}
+    obs.forEach(function(o){o.x-=dt*38;o.el.style.left=o.x+'%';if(!o.hit&&o.x<14&&ph==='run'){o.hit=true;gap+=1.5;pop(12,o.txt)}if(o.x<-10){o.el.remove();o.dead=true}});
+    obs=obs.filter(function(o){return !o.dead});
+    draw();if(ph!=='end'&&ph!=='wait')raf=requestAnimationFrame(loop)}
+  function mitten(){var m=document.createElement('div');m.className='mitt';m.textContent='🧤';m.style.left='86%';m.style.top='30%';rf.appendChild(m);
+    $('gmsg').innerHTML='Форточка опускается…';
+    setTimeout(function(){m.style.left='10%';m.style.top='58%';m.style.transform='rotate(-540deg)'},60);
+    setTimeout(function(){sfx('sfx-pop',.7);$('runbtn').style.display='none';
+      $('gmsg').innerHTML='<b>Поймала! Шеф бросил варежку.</b><button class="btn main" id="xgo" style="margin-top:10px">Что в варежке? ▸</button>';$('xgo').onclick=function(){go(c.next)}},1300)}
+  function stop(){cancelAnimationFrame(raf);ph=ph==='end'?'end':'stop'}
+  $('runbtn').addEventListener('pointerdown',tap);rf.addEventListener('pointerdown',tap);
+  draw();
+  window._gameStop=stop;
+ }
+};
+
+function listScene(c){
+  S.list3=true;save();sfx('sfx-chime',.6);
+  var has=LIST3.items.length>0;
+  shell('<div class="plist"><div class="pk">Список покупок</div><h3>'+LIST3.title+'</h3><div class="ps">'+LIST3.sub+'</div>'+
+   (has?'<ul>'+LIST3.items.map(function(i){return '<li><b>'+i[0]+'</b>'+(i[1]?' — '+i[1]:'')+(i[2]?'<small>'+i[2]+'</small>':'')+'</li>'}).join('')+'</ul>'
+       :'<div class="soon">Список продуктов — скоро<small>Состав появится здесь до урока</small></div>')+
+   '<div class="sig">'+LIST3.sign+'</div><div class="pn">'+LIST3.note+'.'+(has?' Все шаги — в уроке.':'')+'</div></div>'+
+   (has?'<button class="btn main" id="psave">Сохранить картинкой</button><button class="btn" id="pcopy" style="margin-top:8px;text-align:center">Скопировать текстом</button>':'')+
+   '<button class="btn'+(has?'':' main')+'" id="pnext" style="margin-top:8px;text-align:center">Дальше ▸</button>','img/varezhka.webp');
+  $('pnext').onclick=function(){go(S.done?'end':c.next)};
+  if(!has)return;
+  var txt=LIST3.title+' ('+LIST3.sub+'):\n'+LIST3.items.map(function(i){return '— '+i[0]+(i[1]?' — '+i[1]:'')+(i[2]?' ('+i[2]+')':'')}).join('\n')+'\n'+LIST3.note;
+  $('pcopy').onclick=function(){function ok(){toast('Список скопирован')}
+    function fb(){var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb()};
+  $('psave').onclick=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){
+    var W=1080,cv=document.createElement('canvas'),x=cv.getContext('2d'),extra=LIST3.items.filter(function(i){return i[2]}).length,H=480+LIST3.items.length*96+extra*52+260;cv.width=W;cv.height=H;
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#F7EBD3');g.addColorStop(1,'#EAD5AE');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='rgba(90,45,15,.35)';x.lineWidth=18;x.strokeRect(9,9,W-18,H-18);
+    x.fillStyle='#3A1E0E';x.textAlign='center';x.font='700 76px "Cormorant Garamond"';x.fillText(LIST3.title,W/2,190);
+    x.font='700 46px Caveat';x.fillStyle='#8A4A22';x.fillText('Ленивая хозяйка 2.0 · '+LIST3.sub,W/2,260);
+    x.textAlign='left';var y=380;LIST3.items.forEach(function(i){x.strokeStyle='#9B7E66';x.lineWidth=5;x.strokeRect(110,y-40,42,42);
+      x.fillStyle='#3A1E0E';x.font='700 42px Inter';x.fillText(i[0],180,y);x.font='500 36px Inter';x.fillStyle='#7A5A40';if(i[1])x.fillText(i[1],180,y+44);if(i[2]){x.font='italic 500 29px Inter';x.fillText(i[2],180,y+(i[1]?84:44));y+=52}y+=96});
+    x.textAlign='center';x.font='600 32px Inter';x.fillStyle='#8A4A22';x.fillText(LIST3.note,W/2,H-130);
+    x.font='600 30px Inter';x.fillStyle='#8C6A50';x.fillText('Клуб Планета X',W/2,H-80);
+    cv.toBlob(function(bl){var f=new File([bl],'produkty-8-dekabrya.png',{type:'image/png'});
+      if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
+      else{var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='produkty-8-dekabrya.png';document.body.appendChild(a);a.click();a.remove();toast('Картинка в папке «Загрузки»')}})})};
+}
+
+/* ======================= 6. ССЫЛКА-СОХРАНЕНИЕ ======================= */
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
+function saveLink(){
+  var data={n:S.name,g:S.guess,st:S.stars||{},k:S.keys||{},l:!!S.list3,d:!!S.done};
+  var url=location.href.split('#')[0]+'#save='+b64e(data);
+  function ok(){toast('Ссылка скопирована — отправь её себе')}
+  if(matchMedia('(pointer:coarse)').matches&&navigator.share){navigator.share({title:'Мой прогресс — Ленивая хозяйка 2.0',url:url}).catch(function(){});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(ok,function(){prompt('Скопируй ссылку:',url)});else prompt('Скопируй ссылку:',url);
+}
+(function restoreFromLink(){
+  var m=location.hash.match(/save=([\w-]+)/);if(!m)return;
+  try{var d=b64d(m[1]);
+    if(confirm('Восстановить прогресс'+(d.n?' «'+d.n+'»':'')+' на этом устройстве?')){
+      S.name=d.n||S.name;S.guess=d.g||{};S.stars=d.st||{};S.keys=d.k||{};S.list3=!!d.l;S.done=!!d.d;S.scene=d.d?'end':'start';save();}
+  }catch(e){}
+  history.replaceState(null,'',location.href.split('#')[0]);
+})();
+
+snowInit();
+['otpechatok','shef-2','vokzal','shef-3','vagon-okno','varezhka','luzha','stol','tarelka','klosh','blyudo-1-krug','blyudo-2-krug'].forEach(function(n){var i=new Image();i.src='img/'+n+'.webp'});
+function resumeId(){if(S.done)return 'end';if(S.scene==='_q')return 'secret';var g={g_tablo:'kas',g_pairs:'kam',g_eye:'buf',g_run:'p3',open:'t0'};if(g[S.scene])return g[S.scene];return STORY[S.scene]?S.scene:'start'}
+function begin(on){if(S.hist&&S.hist.length&&!hist.length)hist=S.hist.filter(function(h){return h&&STORY[h.id]});$('intro').classList.add('off');$('sndbtn').hidden=false;if(on)unlockAudio();setSound(on);
+  var t=(location.protocol==='file:')&&(location.search.match(/[?&]scene=(\w+)/)||[])[1]; // только для локальной проверки
+  go(t&&STORY[t]?t:resumeId())}
+// защита: до 6 декабря 00:00 МСК игра не запускается (кроме локальной проверки и ?proba)
+var OPEN_AT=Date.parse('2026-12-06T00:00:00+03:00');
+var LOCALRUN=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var GATED=!LOCALRUN&&!/[?&]proba/.test(location.search)&&Date.now()<OPEN_AT;
+if(GATED){$('intro').innerHTML='<div class="ik">Ленивая хозяйка 2.0 · Клуб Планета X</div><div class="it">Книга декабря</div><div class="is">Часть третья откроется 6 декабря</div><a class="btn main" href="'+BOOK+'" style="text-decoration:none">📖 К книге</a>';}
+else{
+$('sndOn').onclick=function(){begin(true)};$('sndOff').onclick=function(){begin(false)};
+$('sndbtn').onclick=function(){setSound(!SND.on)};
+if(/[?&]nointro/.test(location.search))begin(false);
+else if(S.sound===true||(S.sound===undefined&&(P2.sound===true||P1.sound===true))){
+  // звук уже выбран (здесь или в прошлых частях): без вопроса, звук включается с первого касания
+  $('intro').classList.add('off');$('sndbtn').hidden=false;SND.on=false;$('sndbtn').textContent='🔇';
+  var t0=(location.protocol==='file:')&&(location.search.match(/[?&]scene=(\w+)/)||[])[1];go(t0&&STORY[t0]?t0:resumeId());
+  var first=function(e){if(e.target&&e.target.id==='sndbtn'){document.removeEventListener('pointerdown',first,true);return}
+    document.removeEventListener('pointerdown',first,true);unlockAudio();setSound(true);if(curId==='start')burnStartSound();
+    var eat=function(ev){ev.stopPropagation();document.removeEventListener('click',eat,true)};document.addEventListener('click',eat,true)};
+  document.addEventListener('pointerdown',first,true);
+}
+}
+</script>
+</body>
+</html>
