@@ -514,7 +514,7 @@ function tableHTML(){
       var size=w*(cl?.30:.25)/768*100;
       var inner='';
       if(num===1){inner='<img src="img/blyudo-1-krug.webp" alt="" style="position:absolute;left:19%;top:12%;width:62%;border-radius:50%">'+(P1.stars&&P1.stars.g1?'<span class="star">★</span>':'')}
-      else if(num===2){inner=after2()?'<span class="dname"'+(S.stars.g2?' style="top:82%"':'')+'>Фальшивый<br>заяц</span>'+(S.stars.g2?'<span class="star" style="top:34%">★</span>':''):'<span class="q">?</span>'}
+      else if(num===2){inner=after2()?'<img src="img/blyudo-2-krug.webp?v=1" alt="Фальшивый заяц" style="position:absolute;left:19%;top:12%;width:62%;border-radius:50%">'+(S.stars.g2?'<span class="star">★</span>':''):'<span class="q">?</span>'}
       else if(!cl)inner='<span class="q">?</span>';
       h+='<div class="place'+(num===2?' cur':'')+'" style="left:'+(cx/768*100)+'%;top:'+(y/1376*100)+'%;width:'+size+'%">'+
         '<img src="img/'+(cl?'klosh':'tarelka')+'.webp" alt="">'+inner+'</div>';
