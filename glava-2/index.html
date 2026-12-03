@@ -309,7 +309,7 @@ S.guess=S.guess||{};S.stars=S.stars||{};S.keys=S.keys||{};S.best=S.best||{};
 // из первой части: имя и звёзды
 var P1={};try{P1=JSON.parse(localStorage.getItem('lh2-kvest-v1')||'null')||{}}catch(e){}
 if(!S.name&&P1.name)S.name=P1.name;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{if(typeof hist!=='undefined')S.hist=hist.slice(-40);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var BOOK=(location.protocol==='file:')?'../index.html':'https://tatianashkoda1-commits.github.io/kniga-dekabrya/';
 var A1='../glava-1/'; // общие звуки и ролики из первой части
 
@@ -514,7 +514,7 @@ function tableHTML(){
       var size=w*(cl?.30:.25)/768*100;
       var inner='';
       if(num===1){inner='<img src="img/blyudo-1-krug.webp" alt="" style="position:absolute;left:19%;top:12%;width:62%;border-radius:50%">'+(P1.stars&&P1.stars.g1?'<span class="star">★</span>':'')}
-      else if(num===2){inner=after2()?'<img src="img/blyudo-2-krug.webp?v=1" alt="Фальшивый заяц" style="position:absolute;left:19%;top:12%;width:62%;border-radius:50%">'+(S.stars.g2?'<span class="star">★</span>':''):'<span class="q">?</span>'}
+      else if(num===2){inner=after2()?'<img src="img/blyudo-2-krug.webp?v=2" alt="Фальшивый заяц" style="position:absolute;left:19%;top:12%;width:62%;border-radius:50%">'+(S.stars.g2?'<span class="star">★</span>':''):'<span class="q">?</span>'}
       else if(!cl)inner='<span class="q">?</span>';
       h+='<div class="place'+(num===2?' cur':'')+'" style="left:'+(cx/768*100)+'%;top:'+(y/1376*100)+'%;width:'+size+'%">'+
         '<img src="img/'+(cl?'klosh':'tarelka')+'.webp" alt="">'+inner+'</div>';
@@ -907,7 +907,7 @@ function saveLink(){
 snowInit();
 ['shef-1','shef-2','yarmarka','yaico-1','yaico-2','stol','tarelka','klosh','blyudo-1','blyudo-1-krug'].forEach(function(n){var i=new Image();i.src='img/'+n+'.webp'});
 function resumeId(){if(S.done)return 'end';if(S.scene==='_q')return 'secret';var g={g_scan:'pek',g_cut:'mya',g_fish:'ryb',g_shelf:'hw2',g_wet:'hw2',open:'b1'};if(g[S.scene])return g[S.scene];return STORY[S.scene]?S.scene:'start'}
-function begin(on){$('intro').classList.add('off');$('sndbtn').hidden=false;if(on)unlockAudio();setSound(on);
+function begin(on){if(S.hist&&S.hist.length&&!hist.length)hist=S.hist.filter(function(h){return h&&STORY[h.id]});$('intro').classList.add('off');$('sndbtn').hidden=false;if(on)unlockAudio();setSound(on);
   var t=(location.protocol==='file:')&&(location.search.match(/[?&]scene=(\w+)/)||[])[1]; // только для локальной проверки
   go(t&&STORY[t]?t:resumeId())}
 // защита: до 2 декабря 00:00 МСК игра не запускается (кроме локальной проверки и ?proba)
