@@ -287,6 +287,16 @@ input.field:focus{border-color:var(--glow)}
 .fairbtn{top:calc(env(safe-area-inset-top) + 122px)}
 .place .dname{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:700 clamp(8px,2.4vw,12px)/1.05 'Cormorant Garamond',serif;color:#7A3A1A;text-align:center;white-space:nowrap}
 </style>
+<script>/* статистика: только счётчики событий, без личных данных */
+(function(){var NS='lh2kvest-x7q3',P='g2',L='lh2-stat-'+P,Q=[],busy=0;
+var off=location.protocol==='file:'||/[?&]proba/.test(location.search)||location.hostname.indexOf('github.io')<0;
+var sent={};try{sent=JSON.parse(localStorage.getItem(L)||'{}')}catch(e){}
+function pump(){if(busy||!Q.length)return;busy=1;var k=Q.shift();try{fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}setTimeout(function(){busy=0;pump()},450)}
+function hit(k){if(off)return;Q.push(k);pump()}
+window.lhT=function(ev){if(sent[ev])return;sent[ev]=1;try{localStorage.setItem(L,JSON.stringify(sent))}catch(e){}hit(P+'-'+ev)};
+hit(P+'-open');lhT('uniq');
+window.addEventListener('load',function(){try{var s=JSON.parse(localStorage.getItem('lh2-kvest-p2')||'{}');Object.keys(s.seen||{}).forEach(function(i){lhT('s-'+i)})}catch(e){}});
+})();</script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -531,7 +541,7 @@ function go(id,ln,fromBack){
   if(window._gameStop){window._gameStop();window._gameStop=null}
   if(!fromBack&&curId)hist.push({id:curId,line:line});
   if(STORY[id].table&&after2()&&S.guess.g2&&!S.rev2&&id!=='rev2'){S.rev2=true;S.stars.g2=g2Ok(S.guess.g2);save();STORY.rev2.next=id;id='rev2'}
-  curId=id;cur=STORY[id];line=ln||0;S.scene=id;if(cur.end)S.done=true;S.seen=S.seen||{};S.seen[id]=1;dosUpdate();save();
+  curId=id;cur=STORY[id];line=ln||0;S.scene=id;if(cur.end)S.done=true;S.seen=S.seen||{};S.seen[id]=1;dosUpdate();save();if(window.lhT)lhT('s-'+id);
   $('restart').hidden=(id==='start');$('bookbtn').hidden=(id==='start');var sb=$('sndbtn');sb.style.right=($('restart').hidden?10:($('restart').offsetWidth+16))+'px';setTimeout(rowTop,0);$('fairbtn').hidden=!(S.seen&&S.seen.f0)||id==='start'||id==='fair'||id==='f0'||id==='open'||!!cur.game;
   layer.innerHTML='';
   var st=$('stage');st.classList.remove('veil','flicker','blackout');

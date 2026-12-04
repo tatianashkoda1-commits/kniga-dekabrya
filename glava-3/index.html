@@ -329,6 +329,16 @@ input.field:focus{border-color:var(--glow)}
 .soon small{display:block;font:600 13px Inter,sans-serif;color:#7A5A40;margin-top:6px}
 .plist .sig{font:700 26px Caveat,cursive;color:#1F3A6B;text-align:right;margin-top:8px;transform:rotate(-2deg)}
 </style>
+<script>/* статистика: только счётчики событий, без личных данных */
+(function(){var NS='lh2kvest-x7q3',P='g3',L='lh2-stat-'+P,Q=[],busy=0;
+var off=location.protocol==='file:'||/[?&]proba/.test(location.search)||location.hostname.indexOf('github.io')<0;
+var sent={};try{sent=JSON.parse(localStorage.getItem(L)||'{}')}catch(e){}
+function pump(){if(busy||!Q.length)return;busy=1;var k=Q.shift();try{fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}setTimeout(function(){busy=0;pump()},450)}
+function hit(k){if(off)return;Q.push(k);pump()}
+window.lhT=function(ev){if(sent[ev])return;sent[ev]=1;try{localStorage.setItem(L,JSON.stringify(sent))}catch(e){}hit(P+'-'+ev)};
+hit(P+'-open');lhT('uniq');
+window.addEventListener('load',function(){try{var s=JSON.parse(localStorage.getItem('lh2-kvest-p3')||'{}');Object.keys(s.seen||{}).forEach(function(i){lhT('s-'+i)})}catch(e){}});
+})();</script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -595,7 +605,7 @@ function go(id,ln,fromBack){
   if(window._gameStop){window._gameStop();window._gameStop=null}
   if(!fromBack&&curId)hist.push({id:curId,line:line});
   if(STORY[id].table&&after3()&&S.guess.g3&&!S.rev3&&id!=='rev3'){S.rev3=true;S.stars.g3=g3Ok(S.guess.g3);save();STORY.rev3.next=id;id='rev3'}
-  curId=id;cur=STORY[id];line=ln||0;S.scene=id;if(cur.end)S.done=true;S.seen=S.seen||{};S.seen[id]=1;dosUpdate();save();
+  curId=id;cur=STORY[id];line=ln||0;S.scene=id;if(cur.end)S.done=true;S.seen=S.seen||{};S.seen[id]=1;dosUpdate();save();if(window.lhT)lhT('s-'+id);
   $('restart').hidden=(id==='start');$('bookbtn').hidden=(id==='start');var sb=$('sndbtn');sb.style.right=($('restart').hidden?10:($('restart').offsetWidth+16))+'px';setTimeout(rowTop,0);$('fairbtn').hidden=!(S.seen&&S.seen.v1)||id==='start'||id==='hub'||id==='v0'||id==='v0b'||id==='v1'||id==='open'||!!cur.game;
   layer.innerHTML='';
   var st=$('stage');st.classList.remove('veil','flicker','blackout','lightup');

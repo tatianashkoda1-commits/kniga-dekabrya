@@ -230,6 +230,16 @@ input.field:focus{border-color:var(--glow)}
 .dcard.lock h4{color:#9C8B7E;margin:0}
 .dcard.lock small{font-size:13px}
 </style>
+<script>/* статистика: только счётчики событий, без личных данных */
+(function(){var NS='lh2kvest-x7q3',P='g1',L='lh2-stat-'+P,Q=[],busy=0;
+var off=location.protocol==='file:'||/[?&]proba/.test(location.search)||location.hostname.indexOf('github.io')<0;
+var sent={};try{sent=JSON.parse(localStorage.getItem(L)||'{}')}catch(e){}
+function pump(){if(busy||!Q.length)return;busy=1;var k=Q.shift();try{fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}setTimeout(function(){busy=0;pump()},450)}
+function hit(k){if(off)return;Q.push(k);pump()}
+window.lhT=function(ev){if(sent[ev])return;sent[ev]=1;try{localStorage.setItem(L,JSON.stringify(sent))}catch(e){}hit(P+'-'+ev)};
+hit(P+'-open');lhT('uniq');
+window.addEventListener('load',function(){try{var s=JSON.parse(localStorage.getItem('lh2-kvest-v1')||'{}');Object.keys(s.seen||{}).forEach(function(i){lhT('s-'+i)})}catch(e){}});
+})();</script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -470,7 +480,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 
 function go(id,ln,fromBack){
   if(!fromBack&&curId)hist.push({id:curId,line:line});
-  curId=id;cur=STORY[id];line=ln||0;S.scene=id;if(cur.end)S.done=true;S.seen=S.seen||{};S.seen[id]=1;dosUpdate();save();
+  curId=id;cur=STORY[id];line=ln||0;S.scene=id;if(cur.end)S.done=true;S.seen=S.seen||{};S.seen[id]=1;dosUpdate();save();if(window.lhT)lhT('s-'+id);
   $('restart').hidden=(id==='start');
   layer.innerHTML='';
   if(cur.burn){return burnScene(cur)}

@@ -154,6 +154,16 @@ a.row.live{text-decoration:none}
 .chatpill{position:absolute;left:4%;bottom:12%;z-index:4;display:inline-block;background:rgba(20,12,8,.82);border:1.5px solid rgba(233,201,142,.55);color:#FFE6C4;font:700 3.4cqw Inter,sans-serif;border-radius:4cqw;padding:2.2cqw 3.6cqw;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .chatbtn{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </style>
+<script>/* статистика: только счётчики событий, без личных данных */
+(function(){var NS='lh2kvest-x7q3',P='k',L='lh2-stat-'+P,Q=[],busy=0;
+var off=location.protocol==='file:'||/[?&]proba/.test(location.search)||location.hostname.indexOf('github.io')<0;
+var sent={};try{sent=JSON.parse(localStorage.getItem(L)||'{}')}catch(e){}
+function pump(){if(busy||!Q.length)return;busy=1;var k=Q.shift();try{fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}setTimeout(function(){busy=0;pump()},450)}
+function hit(k){if(off)return;Q.push(k);pump()}
+window.lhT=function(ev){if(sent[ev])return;sent[ev]=1;try{localStorage.setItem(L,JSON.stringify(sent))}catch(e){}hit(P+'-'+ev)};
+hit(P+'-open');lhT('uniq');
+
+})();</script>
 </head>
 <body>
 <canvas id="sparks"></canvas>
@@ -313,7 +323,7 @@ a.row.live{text-decoration:none}
     var bb=$('#bookbox'),v=$('#vid'),done=false;
     function finish(){if(done)return;done=true;bb.classList.add('opened');
       setTimeout(function(){bb.classList.add('dive')},500);
-      setTimeout(function(){swap('#s-book','#s-toc');showToc()},1500)}
+      setTimeout(function(){swap('#s-book','#s-toc');showToc()},1500);if(window.lhT)lhT('cover')}
     v.addEventListener('ended',finish);
     var pr=v.play();
     if(pr&&pr.then)pr.then(function(){bb.classList.add('playing');setTimeout(function(){$('#cover').style.opacity=0},50)},function(){finish()});
@@ -331,7 +341,7 @@ a.row.live{text-decoration:none}
   // конверт «Записка» → список инвентаря
   function openList(){
     $('#s-toc').classList.add('hidden');var l=$('#s-list');l.classList.remove('hidden');window.scrollTo(0,0);
-    var first=!state.seen;state.seen=true;save();writeNote(!first);
+    var first=!state.seen;state.seen=true;save();writeNote(!first);if(window.lhT)lhT('list');
   }
 
   var note=$('#note'),words=note.textContent.split(' ');
