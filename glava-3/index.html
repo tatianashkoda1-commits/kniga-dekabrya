@@ -330,12 +330,17 @@ input.field:focus{border-color:var(--glow)}
 .plist .sig{font:700 26px Caveat,cursive;color:#1F3A6B;text-align:right;margin-top:8px;transform:rotate(-2deg)}
 </style>
 <script>/* статистика: только счётчики событий, без личных данных */
-(function(){var NS='lh2kvest-x7q3',P='g3',L='lh2-stat-'+P,Q=[],busy=0;
+(function(){var NS='lh2kvest-x7q3',P='g3',L='lh2-stat-'+P,Q=[],busy=0,tries=0;
 var off=location.protocol==='file:'||/[?&]proba/.test(location.search)||location.hostname.indexOf('github.io')<0;
 var sent={};try{sent=JSON.parse(localStorage.getItem(L)||'{}')}catch(e){}
-function pump(){if(busy||!Q.length)return;busy=1;var k=Q.shift();try{fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+k,{mode:'cors',keepalive:true}).catch(function(){})}catch(e){}setTimeout(function(){busy=0;pump()},450)}
-function hit(k){if(off)return;Q.push(k);pump()}
-window.lhT=function(ev){if(sent[ev])return;sent[ev]=1;try{localStorage.setItem(L,JSON.stringify(sent))}catch(e){}hit(P+'-'+ev)};
+function keep(){try{localStorage.setItem(L,JSON.stringify(sent))}catch(e){}}
+function pump(){if(busy||!Q.length)return;busy=1;var it=Q[0];
+ function next(ms){setTimeout(function(){busy=0;pump()},ms)}
+ function drop(){Q.shift();tries=0;if(it.ev){delete sent[it.ev];keep()}next(600)}
+ try{fetch('https://abacus.jasoncameron.dev/hit/'+NS+'/'+it.k,{mode:'cors',keepalive:true}).then(function(r){
+   if(r.status===429&&tries<6){tries++;next(4000)}else if(r.ok){Q.shift();tries=0;next(600)}else drop()}).catch(drop)}catch(e){drop()}}
+function hit(k,ev){if(off)return;Q.push({k:k,ev:ev});pump()}
+window.lhT=function(ev){if(sent[ev])return;sent[ev]=1;keep();hit(P+'-'+ev,ev)};
 hit(P+'-open');lhT('uniq');
 window.addEventListener('load',function(){try{var s=JSON.parse(localStorage.getItem('lh2-kvest-p3')||'{}');Object.keys(s.seen||{}).forEach(function(i){lhT('s-'+i)})}catch(e){}});
 })();</script>
