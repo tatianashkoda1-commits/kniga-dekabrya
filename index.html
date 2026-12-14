@@ -86,6 +86,9 @@ a.row.live{text-decoration:none}
 .env .wax{position:absolute;left:50%;width:17%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#C83A2E,#8E1C17 58%,#5A0E0B);box-shadow:0 .4cqw .9cqw rgba(0,0,0,.55),inset 0 0 0 .7cqw rgba(0,0,0,.18),0 0 0 .45cqw #7A1712;pointer-events:none;z-index:1}
 .env .lab{display:block;margin-top:.6cqw;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:3.6cqw;line-height:1.1;color:#FFE6C4;text-shadow:0 1px 4px #000;text-align:center}
 .env.next .lab small{color:#FF9A5C}
+.env.call .lab small{color:#FFB070;font-size:3cqw}
+.env.call img{animation:callglow 1.8s ease-in-out infinite}
+@keyframes callglow{0%,100%{filter:drop-shadow(0 0 2cqw rgba(255,170,80,.55)) drop-shadow(0 1.5cqw 1.6cqw rgba(0,0,0,.6))}50%{filter:drop-shadow(0 0 5.5cqw rgba(255,190,90,1)) drop-shadow(0 1.5cqw 1.6cqw rgba(0,0,0,.6))}}
 .env .lab small{display:block;font:600 2.6cqw Inter,sans-serif;color:#E9C98E}
 .env.finale .num{color:#3A2410;text-shadow:none}
 .env.finale .seal-gold{position:absolute;left:50%;width:17%;z-index:1;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#FFE9A8,#E2B04E 55%,#9C6B1E);box-shadow:0 .4cqw .8cqw rgba(0,0,0,.5);pointer-events:none}
@@ -305,10 +308,10 @@ hit(P+'-open');lhT('uniq');
         var t=r.n===1?.5:[.165,.5,.835][e],x=x0+(x1-x0)*t,y=(1-t)*(1-t)*r.y+2*(1-t)*t*(r.y+r.sag*2)+t*t*r.y;
         var open=isOpen(c),img=open?'advent-otkryt.webp':'advent-zakryt.webp';
         var cls='env'+(open?' open':'')+(c.finale?' finale':'');
-        var isNext=!open&&!c.finale&&!html.match(/ next/);if(isNext)cls+=' next';
+        var isNext=!open&&!c.finale&&!html.match(/ next/);if(isNext)cls+=' next';var call=c.act==='list'&&!state.seen;if(call)cls+=' call';
         var sealY=open?'78%':'67.5%';
         var mark=c.finale?'<span class="seal-gold" style="top:'+sealY+'"></span><span class="num" style="top:'+sealY+'">★</span>':(k>0&&!open?'<span class="wax" style="top:'+sealY+'"></span><span class="num" style="top:'+sealY+'">'+ROMAN[k]+'</span>':'');
-        var lab=c.title+(open?(c.act==='list'&&state.seen?' ✓':''):(isNext?'<small>'+c.when+'</small>':''));
+        var lab=c.title+(open?(c.act==='list'?(state.seen?' ✓':'<small>начни с неё</small>'):''):(isNext?'<small>'+c.when+'</small>':''));
         html+='<button class="'+cls+'" data-i="'+k+'" style="left:'+x+'%;top:calc('+y+'% - 1.2cqw);--r:'+((k%2?1:-1)*(1.5+Math.random()*1.5))+'deg;--d:'+(-Math.random()*4)+'s"><span class="ei"><img src="'+img+'" alt="">'+mark+'</span><span class="lab">'+lab+'</span></button>';
         k++;
       }
