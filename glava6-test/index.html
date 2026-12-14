@@ -554,9 +554,10 @@ var SND={on:false,amb:null,ambKey:'',voice:null};
 function audUrl(n){return (LOCAL4.indexOf(n)>=0?'audio/'+n+'.mp3?v=1':VOICED.indexOf(n)>=0?'audio/'+n+'.mp3?v=1':(LOCAL2.indexOf(n)>=0?A2:A1)+'audio/'+n+'.mp3?v=3')}
 var POOL={}; // элементы, «разблокированные» касанием — для звуков по таймеру (iOS не играет новые Audio вне касания)
 function aud(n){var p=POOL[n];if(p&&p.paused&&!p._busy){try{p.currentTime=0}catch(e){}return p}var a=new Audio(audUrl(n));a.preload='auto';return a}
-function unlockAudio(){['sfx-burn','amb-p2-magic','sfx-p2-whoosh','sfx-p2-lamp','sfx-p2-crack','sfx-p2-scroll','sfx-p2-off','amb-p2-night','sfx-chime','sfx-note','sfx-applause','sfx-pop'].concat(VOICED).forEach(function(n){if(POOL[n])return;var a=new Audio(audUrl(n));a.preload='auto';a.muted=true;a._busy=true;POOL[n]=a;
+function unlockAudio(){['sfx-burn','amb-p2-magic','sfx-p2-whoosh','sfx-p2-lamp','sfx-p2-crack','sfx-p2-scroll','sfx-p2-off','amb-p2-night','sfx-chime','sfx-note','sfx-applause','sfx-pop'].concat(VOICED).forEach(function(n){if(POOL[n])return;var a=new Audio(audUrl(n));a.preload='auto';a.muted=true;a.volume=0;a._busy=true;POOL[n]=a;
   var pr=a.play();if(pr&&pr.then)pr.then(function(){a.pause();a.currentTime=0;a.muted=false;a._busy=false}).catch(function(){a.muted=false;a._busy=false});else{a.pause();a.muted=false;a._busy=false}})}
-function say(key){if(SND.voice){SND.voice.pause();SND.voice=null}if(!SND.on||!key||VOICED.indexOf(key)<0)return;var a=aud(key);a.volume=1;SND.voice=a;if(SND.amb)SND.amb.volume=.14;a.onended=function(){if(SND.amb&&SND.voice===a)SND.amb.volume=.32};a.play().catch(function(){})}
+function hushVoices(keep){VOICED.forEach(function(n){var p=POOL[n];if(p&&p!==keep&&!p.paused){try{p.pause();p.currentTime=0}catch(e){}}})}
+function say(key){if(SND.voice){SND.voice.pause();SND.voice=null}hushVoices(null);if(!SND.on||!key||VOICED.indexOf(key)<0)return;var a=aud(key);a.volume=1;SND.voice=a;if(SND.amb)SND.amb.volume=.14;a.onended=function(){if(SND.amb&&SND.voice===a)SND.amb.volume=.32};a.play().catch(function(){})}
 function sayDialog(c){var i=0,rows=panel.querySelectorAll('.dl');
   function nx(){if(cur!==c||i>=c.dialog.length){rows.forEach(function(r){r.classList.remove('on')});return}
     rows.forEach(function(r,j){r.classList.toggle('on',j===i)});var key=c.dialog[i][2];i++;
