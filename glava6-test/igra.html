@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Стопка лепёшек — пекарня</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html{height:100%;overflow:hidden}
+body{margin:0;height:100%;overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:none;background:#2a1810;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:manipulation}
+#wrap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*768/1376));aspect-ratio:768/1376;background:url(img/pekarnya.webp) center/100% 100% no-repeat;overflow:hidden}
+.hud{position:absolute;left:3%;right:3%;top:1.5%;display:flex;justify-content:space-between;align-items:center;gap:2%}
+.pill{background:rgba(253,248,243,.92);color:#3A1E0E;border-radius:999px;padding:.45em .9em;font-weight:700;font-size:clamp(12px,3.6vmin,17px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#msg{position:absolute;left:5%;right:5%;top:7.5%;background:rgba(253,248,243,.95);color:#3A1E0E;border-radius:14px;padding:.6em .9em;font-size:clamp(13px,3.8vmin,18px);line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:2.8em}
+#msg b{color:#C84A2A}
+#board{position:absolute;left:0;right:0;top:56%;bottom:3%;background:linear-gradient(180deg,rgba(60,32,16,0) 0%,rgba(60,32,16,.55) 18%,rgba(60,32,16,.7) 100%)}
+.col{position:absolute;bottom:4%;width:33.3%;height:86%;cursor:pointer}
+.col .plate{position:absolute;left:6%;right:6%;bottom:0;height:13%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#fbfaf7 0%,#eceae4 55%,#cfcac0 72%,#b9b3a8 100%);box-shadow:0 6px 10px rgba(0,0,0,.45)}
+.col.sel .plate{box-shadow:0 0 0 3px #FFB070,0 6px 14px rgba(0,0,0,.5)}
+.col .lbl{position:absolute;left:50%;bottom:-9%;transform:translateX(-50%);font-size:clamp(10px,2.7vmin,13px);font-weight:700;color:#FDF8F3;text-shadow:0 1px 3px #000;white-space:nowrap}
+.fb{position:absolute;left:50%;height:7.5%;border-radius:50%;transform:translateX(-50%);transition:bottom .22s ease,left .22s ease,transform .22s ease;
+  background:
+   radial-gradient(circle at 30% 45%,rgba(150,90,30,.55) 0 3%,transparent 4%),
+   radial-gradient(circle at 62% 35%,rgba(150,90,30,.5) 0 2.5%,transparent 3.5%),
+   radial-gradient(circle at 75% 60%,rgba(150,90,30,.45) 0 3%,transparent 4%),
+   radial-gradient(circle at 45% 65%,rgba(150,90,30,.4) 0 2%,transparent 3%),
+   radial-gradient(ellipse at 50% 45%,#f8ecd2 0%,#efdcb4 60%,#d9bd8a 100%);
+  box-shadow:0 2px 3px rgba(0,0,0,.35),inset 0 -2px 3px rgba(120,70,20,.25)}
+.fb.up{transform:translateX(-50%) translateY(-55%);box-shadow:0 14px 12px rgba(0,0,0,.4)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#ov{position:absolute;inset:0;background:rgba(42,24,16,.6);display:flex;align-items:center;justify-content:center;z-index:60}
+#ov .card{width:86%;background:#FDF8F3;color:#2D2A26;border-radius:18px;padding:1.2em 1.1em;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:clamp(14px,4vmin,18px);line-height:1.4}
+#ov h2{margin:0 0 .4em;color:#C84A2A;font-size:1.3em}
+#ov .lv button{margin-top:.55em}
+#ov .lv button[data-n="4"]{background:#C84A2A}
+#ov .lv button[data-n="5"]{background:#8E2E16}
+#ov button{display:block;width:100%;margin-top:1em;background:#E85D3A;color:#fff;border:0;border-radius:12px;padding:.8em;font-size:1em;font-weight:700}
+</style></head><body>
+<div id="pad" style="height:calc(100% + 2px)"></div>
+<div id="wrap">
+  <div class="hud"><span class="pill" id="cnt">Ходов: 0</span><span class="pill" id="bestp">лучше всего — 15</span></div>
+  <div id="msg">Подмастерье: «Утром всё перепутали! Переложи стопку на правую тарелку, а?»</div>
+  <div id="board"></div>
+</div>
+<div id="ov"><div class="card"><h2>Стопка лепёшек</h2>
+Переложи всю стопку с левой тарелки на правую.<br><br>
+Брать можно только <b>верхнюю</b> лепёшку. <b>Большую на маленькую не клади</b> — помнётся.<br><br>
+Нажми на тарелку — возьмёшь лепёшку, нажми на другую — положишь.
+<div class="lv"><button data-n="3">Лёгкий · 3 лепёшки</button><button data-n="4">Средний · 4 лепёшки</button><button data-n="5">Шеф-уровень · 5 лепёшек</button></div></div></div>
+<script>
+// Telegram/iOS: не отдавать жест шторке
+function keep1(){if(document.body.scrollTop<1)document.body.scrollTop=1}
+document.body.addEventListener('scroll',keep1,{passive:true});setTimeout(keep1,50);
+
+var N=4,W=[],MIN=15,WS={3:[50,68,86],4:[44,58,72,86],5:[38,50,62,74,86]},POS=[16.65,50,83.35],NAMES=['слева','посередине','справа'];
+var board=document.getElementById('board'),msg=document.getElementById('msg'),cnt=document.getElementById('cnt');
+var cols=[],st=[[],[],[]],els=[],sel=-1,moves=0,run=false,hinted=false;
+var OK=['Аккуратно!','Ровненько.','Так, так…','Лепёшка цела.'];
+function say(t){msg.innerHTML=t}
+POS.forEach(function(x,i){var c=document.createElement('div');c.className='col';c.style.left=(x-16.65)+'%';
+ c.innerHTML='<div class="plate"></div><div class="lbl">'+['','',''][i]+'</div>';board.appendChild(c);cols.push(c);
+ c.addEventListener('click',function(){tap(i)})});
+function setup(n){N=n;W=WS[n];MIN=Math.pow(2,n)-1;els.forEach(function(e){e.remove()});els=[];st=[[],[],[]];sel=-1;moves=0;hinted=false;
+ for(var k=0;k<N;k++){var f=document.createElement('div');f.className='fb';f.style.width=(W[k]*0.3333)+'%';board.appendChild(f);els.push(f);st[0].unshift(k)}
+ cnt.textContent='Ходов: 0';document.getElementById('bestp').textContent='лучше всего — '+MIN;place()}
+function place(){st.forEach(function(s,ci){s.forEach(function(k,h){var f=els[k];f.style.left=POS[ci]+'%';f.style.bottom=(4+8+h*8)+'%';f.style.zIndex=10+h;
+  f.classList.toggle('up',ci===sel&&h===s.length-1)})})}
+function tap(i){if(!run)return;
+ if(sel<0){if(!st[i].length){say('Тут пусто. Бери с другой тарелки.');return}sel=i;cols[i].classList.add('sel');place();return}
+ if(sel===i){cols[i].classList.remove('sel');sel=-1;place();return}
+ var a=st[sel],b=st[i],k=a[a.length-1];
+ if(b.length&&b[b.length-1]<k){cols[i].classList.remove('shake');void cols[i].offsetWidth;cols[i].classList.add('shake');
+   say('Ой! <b>Большую на маленькую — помнётся.</b> Положи на другую тарелку.');return}
+ b.push(a.pop());cols[sel].classList.remove('sel');sel=-1;moves++;cnt.textContent='Ходов: '+moves;place();
+ if(st[2].length===N){win();return}
+ if(moves>=MIN*2+10&&!hinted){hinted=true;say('Подмастерье шепчет: «Начни с самой маленькой — на <b>среднюю</b> тарелку. А дальше маленькая всегда ходит по кругу»');return}
+ say(OK[(Math.random()*OK.length)|0])}
+setup(4);
+var KEY='lh2-kvest-p6',Q=location.search.indexOf('proba')>=0?'?proba':'';
+function toStory(scene,won){try{var S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};S.keys=S.keys||{};S.best=S.best||{};
+ if(won){S.stReplay=!!S.keys.stopka;S.keys.stopka=true;S.stLevel=N;var bk='stopka'+N;if(S.best[bk]===undefined||moves<S.best[bk])S.best[bk]=moves}
+ S.scene=scene;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.href='./index.html'+Q}
+function over(h,t,btn,fn){run=false;var o=document.getElementById('ov');o.style.display='flex';o.querySelector('.card').innerHTML='<h2>'+h+'</h2>'+t+'<button id="go">'+btn+'</button>';document.getElementById('go').onclick=fn}
+function win(){setTimeout(function(){var t=moves===MIN?'Подмастерье ахает:<br><br>«'+MIN+' '+(MIN===7?'ходов':'ходов')+' — как по нотам! Шеф у тандыра. Только руку близко не подноси».'
+  :'Подмастерье выдыхает:<br><br>«Переложила! Можно и быстрее, но лепёшки целы. Шеф у тандыра — только руку близко не подноси».<br><small style="color:#7A5A40">Ходов: '+moves+'. Мастера укладываются в '+MIN+'.</small>';
+  over('Стопка на месте!',t,'Дальше ▸',function(){toStory('stopka_ok',true)});addBack('Ещё раз — выбрать уровень','re')},700)}
+function addBack(txt,mode){var c=document.querySelector('#ov .card'),a=document.createElement('a');a.textContent=txt||'‹ вернуться к истории';a.href='#';
+ a.style.cssText='display:block;text-align:center;margin-top:.9em;color:#8A4A22;font-weight:600;text-decoration:none';
+ a.onclick=function(e){e.preventDefault();if(mode==='re')location.reload();else toStory('g_stopka',false)};c.appendChild(a)}
+function start(n){setup(n);document.getElementById('ov').style.display='none';run=true;
+ say(n===3?'Подмастерье: «Для разминки — три лепёшки. Переложи на правую тарелку»':n===5?'Подмастерье: «Пять? Ну ты смелая. Шеф так каждое утро делает»':'Подмастерье: «Утром всё перепутали! Переложи стопку на правую тарелку, а?»')}
+[].forEach.call(document.querySelectorAll('#ov .lv button'),function(b){b.onclick=function(){start(+b.dataset.n)}});
+// выход без победы — внизу маленькая ссылка
+(function(){var a=document.createElement('a');a.textContent='‹ к истории';a.href='#';a.style.cssText='position:absolute;left:4%;bottom:.6%;color:#FDF8F3;font-size:clamp(11px,3vmin,14px);text-decoration:none;text-shadow:0 1px 3px #000;z-index:20';
+ a.onclick=function(e){e.preventDefault();toStory('g_stopka',false)};document.getElementById('wrap').appendChild(a)})();
+</script></body></html>
