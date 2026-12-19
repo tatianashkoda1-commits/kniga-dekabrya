@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Расчисти дорожку — дача</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html{height:100%;overflow:hidden}
+body{margin:0;height:100%;overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:none;background:#2a1810;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:manipulation}
+#wrap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*768/1376));aspect-ratio:768/1376;overflow:hidden;
+  background:
+   radial-gradient(circle at 12% 18%,#fff 0 1.2px,transparent 2px) 0 0/37px 41px,
+   radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.8px) 0 0/29px 33px,
+   linear-gradient(180deg,#c9d9e6 0%,#e4edf4 30%,#f3f7fa 100%)}
+.hud{position:absolute;left:3%;right:3%;top:1.5%;display:flex;justify-content:space-between;align-items:center;gap:2%;z-index:5}
+.pill{background:rgba(253,248,243,.92);color:#3A1E0E;border-radius:999px;padding:.45em .9em;font-weight:700;font-size:clamp(12px,3.6vmin,17px);box-shadow:0 2px 8px rgba(0,0,0,.25);border:0;font-family:inherit}
+#rst{cursor:pointer;padding:.45em .75em}
+#msg{position:absolute;left:5%;right:5%;top:7.5%;background:rgba(253,248,243,.95);color:#3A1E0E;border-radius:14px;padding:.6em .9em;font-size:clamp(13px,3.8vmin,18px);line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:2.8em;z-index:5}
+#msg b{color:#C84A2A}
+/* двор: забор + снег */
+#yard{position:absolute;left:5%;width:90%;top:20.5%;aspect-ratio:1/1}
+.fence{position:absolute;background:repeating-linear-gradient(90deg,#9A6B43 0 9px,#B07D50 9px 14px,#6E4628 14px 16px);box-shadow:0 3px 6px rgba(60,32,16,.35)}
+.fence.v{background:repeating-linear-gradient(0deg,#9A6B43 0 9px,#B07D50 9px 14px,#6E4628 14px 16px)}
+.fence::after{content:"";position:absolute;left:0;right:0;top:0;height:28%;background:rgba(255,255,255,.85);border-radius:0 0 4px 4px}
+.fence.v::after{right:auto;bottom:0;height:auto;width:30%;border-radius:0 4px 4px 0}
+.post{position:absolute;background:#5A3A22;border-radius:3px;box-shadow:0 2px 4px rgba(60,32,16,.4)}.post::before{content:"";position:absolute;left:-1px;right:-1px;top:-3px;height:5px;background:#fff;border-radius:3px}
+#gatelbl{position:absolute;font-size:clamp(9px,2.6vmin,12px);font-weight:800;color:#C84A2A;white-space:nowrap;letter-spacing:.04em;transform:translate(-50%,-50%) rotate(90deg)}
+#grid{position:absolute;left:4.5%;top:4.5%;width:91%;height:91%;background:#F8FBFD;border-radius:4px;touch-action:none;
+  background-image:linear-gradient(rgba(150,180,205,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(150,180,205,.28) 1px,transparent 1px);background-size:calc(100%/6) calc(100%/6)}
+#path{position:absolute;left:0;right:-6%;background:repeating-linear-gradient(90deg,rgba(180,150,120,.18) 0 14px,rgba(180,150,120,.08) 14px 22px);border-top:1px dashed rgba(160,120,90,.35);border-bottom:1px dashed rgba(160,120,90,.35)}
+.pc{position:absolute;transition:transform .16s ease-out;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 2px rgba(40,60,80,.35))}
+.pc.drag{transition:none;z-index:20;filter:drop-shadow(0 8px 6px rgba(40,60,80,.4))}
+.pc .art{position:absolute;pointer-events:none}
+.pc .art svg{display:block;width:100%;height:100%}
+.pc .lb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;background:rgba(253,248,243,.9);color:#3A1E0E;border-radius:999px;padding:.05em .45em;font-size:clamp(9px,2.6vmin,12px);font-weight:800;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pc.t .lb{background:#FDF8F3;color:#C84A2A}
+.pc.out{transition:transform .65s ease-in}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{margin-left:-5px}40%,80%{margin-left:5px}}
+/* грядки под снегом */
+#beds{position:absolute;left:5%;right:5%;top:74%;height:17%}
+.bed{position:absolute;left:0;right:0;height:24%;border-radius:40px 40px 10px 10px/22px 22px 6px 6px;background:linear-gradient(180deg,#fff 0%,#f1f6fa 70%,#dfe8ef 100%);box-shadow:0 5px 0 #7d5232,0 7px 8px rgba(60,32,16,.25)}
+#bedlbl{position:absolute;left:0;right:0;top:0;text-align:center;font-size:clamp(10px,2.8vmin,13px);color:#6b7f8f;font-weight:700}
+#ov{position:absolute;inset:0;background:rgba(42,24,16,.6);display:flex;align-items:center;justify-content:center;z-index:60}
+#ov .card{width:86%;background:#FDF8F3;color:#2D2A26;border-radius:18px;padding:1.2em 1.1em;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:clamp(14px,4vmin,18px);line-height:1.4}
+#ov h2{margin:0 0 .4em;color:#C84A2A;font-size:1.3em}
+#ov .lv button{margin-top:.55em}
+#ov .lv button[data-n="2"]{background:#C84A2A}
+#ov .lv button[data-n="3"]{background:#8E2E16}
+#ov button{display:block;width:100%;margin-top:1em;background:#E85D3A;color:#fff;border:0;border-radius:12px;padding:.8em;font-size:1em;font-weight:700;font-family:inherit}
+</style></head><body>
+<div id="pad" style="height:calc(100% + 2px)"></div>
+<div id="wrap">
+  <div class="hud"><span class="pill" id="cnt">Ходов: 0</span><button class="pill" id="rst" title="Начать уровень заново">↺ заново</button><span class="pill" id="bestp">минимум — 8</span></div>
+  <div id="msg">Санки с картошкой застряли посреди двора. Расчисти дорожку к калитке!</div>
+  <div id="yard">
+    <div class="fence" id="fT"></div><div class="fence" id="fB"></div><div class="fence v" id="fL"></div>
+    <div class="fence v" id="fR1"></div><div class="fence v" id="fR2"></div>
+    <div class="post" id="gp1"></div><div class="post" id="gp2"></div><div id="gatelbl">калитка</div>
+    <div id="grid"><div id="path"></div></div>
+  </div>
+  <div id="beds"><div id="bedlbl">грядки под снегом</div></div>
+</div>
+<div id="ov"><div class="card"><h2>Расчисти дорожку</h2>
+Вывези <b>санки с картошкой</b> со двора через калитку справа.<br><br>
+Тяни пальцем. Всё во дворе ездит только <b>вдоль себя</b> — вперёд-назад. Боком не повернёшь.<br><br>
+Один ход — сдвинуть одну вещь на сколько угодно клеток.
+<div class="lv"><button data-n="1">Лёгкий · минимум 8 ходов</button><button data-n="2">Средний · минимум 17 ходов</button><button data-n="3">Трудный · минимум 27 ходов</button></div></div></div>
+<script>
+// Telegram/iOS: не отдавать жест шторке
+function keep1(){if(document.body.scrollTop<1)document.body.scrollTop=1}
+document.body.addEventListener('scroll',keep1,{passive:true});setTimeout(keep1,50);
+
+// уровни: [ряд, столбец, длина, 1=лежит поперёк двора (горизонт.) / 0=вдоль (верт.), вид]; первая — санки (ряд 2, калитка справа)
+// минимумы проверены перебором в ширину (BFS): 8 / 17 / 27 ходов
+var LV={
+ 1:{min:8,p:[[2,0,2,1,'s'],[2,4,3,0,'d'],[4,5,2,0,'b'],[3,0,3,0,'g3'],[1,5,2,0,'t'],[1,2,2,0,'g'],[0,2,3,1,'d'],[4,1,2,1,'y']]},
+ 2:{min:17,p:[[2,0,2,1,'s'],[5,1,3,1,'d'],[0,3,3,0,'d'],[3,1,2,0,'b'],[1,5,2,0,'t'],[3,0,3,0,'g3'],[1,4,3,0,'d'],[4,3,2,1,'y'],[3,2,2,1,'g']]},
+ 3:{min:27,p:[[2,0,2,1,'s'],[2,5,3,0,'d'],[5,1,2,1,'t'],[4,4,2,0,'b'],[0,0,3,1,'d'],[2,2,2,0,'g'],[3,0,2,0,'y'],[4,2,2,1,'b'],[3,3,2,1,'y'],[0,3,2,1,'g'],[1,1,2,1,'t'],[0,5,2,0,'g']]}
+};
+var NAME={s:'санки',d:'дрова',t:'тачка',b:'бочка',y:'ящик',g:'сугроб',g3:'сугроб'};
+var LVL=1,MIN=8,P=[],els=[],moves=0,run=false,hinted=false,cell=50,drag=null,won=false;
+var grid=document.getElementById('grid'),msg=document.getElementById('msg'),cnt=document.getElementById('cnt');
+var OK=['Хрусть — подвинулось.','Так, так…','Снег скрипит.','Место есть.','Ага, уже просторнее.'];
+function say(t){msg.innerHTML=t}
+
+function art(k,L){var W=L*100,s='<svg viewBox="0 0 '+W+' 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">';
+ if(k==='s'){s+='<rect x="6" y="12" width="176" height="8" rx="4" fill="#7a3a1e"/><rect x="6" y="80" width="176" height="8" rx="4" fill="#7a3a1e"/>'+
+  '<path d="M182 16q16 0 14 16M182 84q16 0 14-16" stroke="#7a3a1e" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+  '<rect x="14" y="20" width="164" height="60" rx="6" fill="#E85D3A"/><g stroke="#C84A2A" stroke-width="4"><line x1="14" y1="40" x2="178" y2="40"/><line x1="14" y1="60" x2="178" y2="60"/></g>'+
+  '<ellipse cx="92" cy="50" rx="62" ry="33" fill="#C9A06A"/><ellipse cx="88" cy="45" rx="50" ry="22" fill="#D9B680"/>'+
+  '<path d="M150 50l14-9v18z" fill="#A9804A"/><circle cx="68" cy="60" r="5" fill="#A9804A"/><circle cx="110" cy="38" r="4" fill="#A9804A"/><circle cx="120" cy="62" r="4" fill="#A9804A"/>'}
+ else if(k==='d'){s+='<rect x="4" y="6" width="'+(W-8)+'" height="88" rx="10" fill="#7d5232"/>';
+  for(var x=22;x<W-10;x+=29){s+='<circle cx="'+x+'" cy="30" r="15" fill="#D4A052" stroke="#8A5A34" stroke-width="3"/><circle cx="'+x+'" cy="30" r="6" fill="none" stroke="#B07D3A" stroke-width="2"/>'+
+   '<circle cx="'+(x+(x+29<W-10?14:0))+'" cy="68" r="15" fill="#E0B46A" stroke="#8A5A34" stroke-width="3"/><circle cx="'+(x+(x+29<W-10?14:0))+'" cy="68" r="6" fill="none" stroke="#B07D3A" stroke-width="2"/>'}
+  s+='<path d="M8 12q'+(W/6)+' -8 '+(W/3)+' 2t'+(W/3)+' 0t'+(W/3-16)+' 0v6h-'+(W-16)+'z" fill="#fff" opacity=".9"/>'}
+ else if(k==='t'){s+='<rect x="8" y="40" width="26" height="20" rx="6" fill="#3a3a3a"/><rect x="18" y="47" width="22" height="6" fill="#555"/>'+
+  '<path d="M38 18h120l18 14v36l-18 14H38q-8 0-8-8V26q0-8 8-8z" fill="#5E7C8A"/><path d="M48 28h102l12 10v24l-12 10H48z" fill="#8FAAB6"/>'+
+  '<path d="M162 32l34-12M162 68l34 12" stroke="#7a3a1e" stroke-width="7" stroke-linecap="round"/><ellipse cx="96" cy="44" rx="30" ry="10" fill="#fff" opacity=".85"/>'}
+ else if(k==='b'){s+='<rect x="8" y="10" width="184" height="80" rx="38" fill="#A0643A"/><g stroke="#C98A55" stroke-width="3" opacity=".7"><line x1="30" y1="32" x2="170" y2="32"/><line x1="24" y1="50" x2="176" y2="50"/><line x1="30" y1="68" x2="170" y2="68"/></g>'+
+  '<rect x="40" y="10" width="11" height="80" fill="#4f3220"/><rect x="149" y="10" width="11" height="80" fill="#4f3220"/><rect x="95" y="10" width="10" height="80" fill="#5A3A22" opacity=".6"/>'}
+ else if(k==='y'){s+='<rect x="8" y="8" width="184" height="84" rx="5" fill="#C68A4E" stroke="#8A5A34" stroke-width="6"/><line x1="100" y1="8" x2="100" y2="92" stroke="#8A5A34" stroke-width="5"/>'+
+  '<path d="M12 12L98 88M98 12L12 88M102 12L188 88M188 12L102 88" stroke="#9A6B3A" stroke-width="5"/>'}
+ else {s+='<path d="M6 70Q8 30 40 26Q60 4 '+(W*0.45)+' 18Q'+(W*0.62)+' 2 '+(W*0.78)+' 22Q'+(W-6)+' 22 '+(W-6)+' 64Q'+(W-8)+' 94 '+(W*0.7)+' 92H30Q4 92 6 70z" fill="#fff" stroke="#bcd3e6" stroke-width="3"/>'+
+  '<path d="M20 78Q'+(W*0.4)+' 92 '+(W-20)+' 74Q'+(W*0.5)+' 84 20 78z" fill="#d8e6f2"/><ellipse cx="'+(W*0.35)+'" cy="40" rx="'+(W*0.12)+'" ry="8" fill="#eef5fb"/>'}
+ return s+'</svg>'}
+
+function occ(skip){var g=[];for(var i=0;i<36;i++)g.push(-1);P.forEach(function(x,i){if(i===skip)return;for(var k=0;k<x[2];k++)g[(x[0]+(x[3]?0:k))*6+x[1]+(x[3]?k:0)]=i});return g}
+function setup(n){LVL=n;MIN=LV[n].min;P=LV[n].p.map(function(x){return x.slice()});moves=0;hinted=false;won=false;drag=null;
+ els.forEach(function(e){e.remove()});els=[];
+ P.forEach(function(x,i){var e=document.createElement('div');e.className='pc'+(i===0?' t':'');e.dataset.i=i;
+  e.innerHTML='<div class="art">'+art(x[4],x[2])+'</div><div class="lb">'+NAME[x[4]]+'</div>';grid.appendChild(e);els.push(e)});
+ cnt.textContent='Ходов: 0';document.getElementById('bestp').textContent='минимум — '+MIN;layout()}
+function layout(){var gw=grid.clientWidth;cell=gw/6;var pad=Math.max(2,cell*.05);
+ var pt=document.getElementById('path');pt.style.top=(2*cell)+'px';pt.style.height=cell+'px';
+ P.forEach(function(x,i){var e=els[i],w=(x[3]?x[2]:1)*cell-2*pad,h=(x[3]?1:x[2])*cell-2*pad;
+  e.style.left=(x[1]*cell+pad)+'px';e.style.top=(x[0]*cell+pad)+'px';e.style.width=w+'px';e.style.height=h+'px';
+  var a=e.firstChild,aw=x[2]*cell-2*pad,ah=cell-2*pad;a.style.width=aw+'px';a.style.height=ah+'px';a.style.left=((w-aw)/2)+'px';a.style.top=((h-ah)/2)+'px';a.style.transform=x[3]?'':'rotate(90deg)'});
+ fence()}
+function fence(){var Y=document.getElementById('yard'),S=Y.clientWidth,t=S*.045,g0=S*.045+2*cell,g1=g0+cell;
+ function put(id,l,tp,w,h){var e=document.getElementById(id);e.style.left=l+'px';e.style.top=tp+'px';e.style.width=w+'px';e.style.height=h+'px'}
+ put('fT',0,0,S,t);put('fB',0,S-t,S,t);put('fL',0,0,t,S);put('fR1',S-t,0,t,g0);put('fR2',S-t,g1,t,S-g1);
+ put('gp1',S-t*1.2,g0-t*.7,t*1.4,t*1.1);put('gp2',S-t*1.2,g1-t*.4,t*1.4,t*1.1);
+ var gl=document.getElementById('gatelbl'),m=(Y.parentNode.clientWidth-S)/2;gl.style.left=(S+m*.55)+'px';gl.style.top=((g0+g1)/2)+'px';
+ var beds=document.getElementById('beds');if(!beds.dataset.ok){beds.dataset.ok=1;[30,66].forEach(function(b){var d=document.createElement('div');d.className='bed';d.style.top=b+'%';beds.appendChild(d)})}}
+window.addEventListener('resize',function(){if(!drag)layout()});
+
+function range(i){var x=P[i],g=occ(i),lo=0,hi=0,r=x[0],c=x[1],L=x[2];
+ if(x[3]){while(c+lo-1>=0&&g[r*6+c+lo-1]<0)lo--;while(c+L+hi<=5&&g[r*6+c+L+hi]<0)hi++}
+ else{while(r+lo-1>=0&&g[(r+lo-1)*6+c]<0)lo--;while(r+L+hi<=5&&g[(r+L+hi)*6+c]<0)hi++}
+ return [lo,hi]}
+grid.addEventListener('pointerdown',function(e){if(!run||drag||won)return;var t=e.target.closest('.pc');if(!t)return;e.preventDefault();
+ var i=+t.dataset.i,r=range(i);drag={i:i,el:t,id:e.pointerId,sx:e.clientX,sy:e.clientY,lo:r[0],hi:r[1],off:0};t.classList.add('drag');
+ try{t.setPointerCapture(e.pointerId)}catch(_){}});
+function mv(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();var x=P[drag.i],d=(x[3]?e.clientX-drag.sx:e.clientY-drag.sy)/cell;
+ drag.off=Math.max(drag.lo,Math.min(drag.hi,d));drag.el.style.transform=x[3]?'translateX('+drag.off*cell+'px)':'translateY('+drag.off*cell+'px)'}
+function up(e){if(!drag||e.pointerId!==drag.id)return;var D=drag,x=P[D.i],k=Math.round(D.off);drag=null;
+ if(k){if(x[3])x[1]+=k;else x[0]+=k}
+ layout();var rest=(D.off-k)*cell;D.el.style.transform=x[3]?'translateX('+rest+'px)':'translateY('+rest+'px)';void D.el.offsetWidth;D.el.classList.remove('drag');D.el.style.transform='';
+ if(!k){if(D.lo===0&&D.hi===0&&Math.abs(D.off)<.01){D.el.classList.remove('shake');void D.el.offsetWidth;D.el.classList.add('shake');say(D.i===0?'Санки упёрлись. Сначала освободи им дорогу.':'Не пролезает — с обеих сторон занято.')}return}
+ moves++;cnt.textContent='Ходов: '+moves;
+ if(D.i===0&&x[1]===4){win();return}
+ if(moves>=30&&!hinted){hinted=true;say('Подсказка: <b>сначала сдвинь то, что мешает тому, что мешает санкам</b>.');return}
+ say(OK[(Math.random()*OK.length)|0])}
+grid.addEventListener('pointermove',mv);grid.addEventListener('pointerup',up);grid.addEventListener('pointercancel',up);
+document.addEventListener('touchmove',function(e){if(drag)e.preventDefault()},{passive:false});
+
+var KEY='lh2-kvest-p7',Q=location.search.indexOf('proba')>=0?'?proba':'';
+function saveBest(){try{var S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};S.best=S.best||{};var bk='dorozhka'+LVL;if(S.best[bk]===undefined||moves<S.best[bk])S.best[bk]=moves;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toStory(scene,won){try{var S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};S.keys=S.keys||{};S.best=S.best||{};
+ if(won){S.drReplay=!!S.keys.dorozhka;S.keys.dorozhka=true;S.drLevel=LVL;var bk='dorozhka'+LVL;if(S.best[bk]===undefined||moves<S.best[bk])S.best[bk]=moves}
+ S.scene=scene;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.parent!==window){try{parent.postMessage({t:'dorozhka',scene:scene},'*')}catch(x){}return}location.href='./index.html'+Q}
+function over(h,t,btn,fn){run=false;var o=document.getElementById('ov');o.style.display='flex';o.querySelector('.card').innerHTML='<h2>'+h+'</h2>'+t+'<button id="go">'+btn+'</button>';document.getElementById('go').onclick=fn}
+function plural(n,a,b,c){var m=n%10,mm=n%100;return m===1&&mm!==11?a:m>=2&&m<=4&&(mm<10||mm>=20)?b:c}
+function win(){won=true;run=false;saveBest();var e=els[0];e.classList.add('out');e.style.transform='translateX('+(cell*3)+'px)';
+ setTimeout(function(){var t=moves===MIN?'Картошка цела, грядки тоже.<br><br><b>Ровно по минимуму — как по линеечке.</b>'
+  :'Картошка цела, грядки тоже.<br><small style="color:#7A5A40">Ходов: '+moves+'. Можно уложиться в '+MIN+' '+plural(MIN,'ход','хода','ходов')+'.</small>';
+  over('Доехали!',t,'Дальше ▸',function(){toStory('dorozhka_ok',true)});addBack('Ещё раз, на скорость?','re')},800)}
+function addBack(txt,mode){var c=document.querySelector('#ov .card'),a=document.createElement('a');a.textContent=txt||'‹ вернуться к истории';a.href='#';
+ a.style.cssText='display:block;text-align:center;margin-top:.9em;color:#8A4A22;font-weight:600;text-decoration:none';
+ a.onclick=function(e){e.preventDefault();if(mode==='re')location.reload();else toStory('g_dorozhka',false)};c.appendChild(a)}
+function start(n){document.getElementById('ov').style.display='none';setup(n);run=true;
+ say(n===1?'Санки с картошкой застряли посреди двора. Расчисти дорожку к калитке!':n===3?'Двор после метели: дрова, бочки, сугробы. Тут без хитрости не проехать.':'Тут уже и тачки, и дрова. Подумай, что сдвинуть первым.')}
+document.getElementById('rst').onclick=function(){if(!run)return;setup(LVL);run=true;say('Всё на прежних местах. Пробуем снова.')};
+[].forEach.call(document.querySelectorAll('#ov .lv button'),function(b){b.onclick=function(){start(+b.dataset.n)}});
+setup(1);
+// выход без победы — внизу маленькая ссылка
+(function(){var a=document.createElement('a');a.textContent='‹ к истории';a.href='#';a.style.cssText='position:absolute;left:4%;bottom:.6%;color:#5A3A22;font-size:clamp(11px,3vmin,14px);text-decoration:none;font-weight:600;z-index:20';
+ a.onclick=function(e){e.preventDefault();toStory('g_dorozhka',false)};document.getElementById('wrap').appendChild(a)})();
+</script></body></html>
