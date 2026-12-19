@@ -485,17 +485,17 @@ var STORY={
 
  // сцена 5 — искры
  p0:{img:SH,text:['Ксюша выкладывает листки. Края тлеют.'],dialog:[[YN,'Шесть искр. <i>Свистит.</i> Ещё немного — и сама станешь печкой.','d9']],next:'p6'},
- p6:{img:SH,fx:'seven',text:['Шеф достаёт седьмой листок из банки с семенами — пахнет укропом, в углу пятнышко земли.'],dialog:[[YN,'Мой. Картошку не соли — мясо само её посолит. И не стой над духовкой: поставила — иди на грядки.','d10']],next:'list4'},
+ p6:{img:SH,fx:'seven',text:['Шеф достаёт седьмой листок из банки с семенами — пахнет укропом, в углу пятнышко земли.'],dialog:[[YN,'Мой. Картошку не соли — мясо само её посолит. И не стой над духовкой: поставила — иди на грядки.','d10']],next:'secret'},
 
  // сцена 6 — список
- list4:{list:1,next:'secret'},
+ list4:{list:1,next:'end'},
 
  // сцена 7 — секретная задачка
  secret:{table:true,who:K,text:[function(){return S.stars.q7!==undefined?'Задачка сдана. Шеф с дачи сказал бы: «Посадила — и жди».':'На обороте листка — ещё строчка. Задачка со звёздочкой, для азарта.'}],
    choices:function(){var o=[],n=0;
      if(S.stars.q7===undefined){o.push({text:'⭐ Вопрос к доске — про кухню',go:'quiz7'});n++}else o.push({text:'↻ Вопрос к доске — ещё раз',go:'quiz7'});
      /* «Угадай блюдо» не ставим: блюдо урока — сюрприз */
-     o.push({text:'🧺 Мой список продуктов',go:'list4'});
+     if(S.list4)o.push({text:'🧺 Мой список продуктов',go:'list4'});
      o.push({text:n?'Пока хватит':'Дальше ▸',go:S.done?'end':'f0'});return o}},
  quiz7:{table:true,who:K,quiz:{key:'q7',multi:2,q:'Вопрос к доске. Зачем мясо перед запеканием смазывают тонким слоем глазури? Выбери <b>две</b> причины.',
    opts:['Появляется румяная корочка','Больше аромата и вкуса','Мясо быстрее размораживается','Без глазури мясо не пропечётся'],right:[0,1],
@@ -505,7 +505,7 @@ var STORY={
  f0:{img:YT,text:['Ночь. Ксюша спит.<br><br>На спинке стула мерцают снежинки на варежке. Три. Нет — уже четыре.'],next:'f1'},
  f1:{img:YT2,text:['От варежки по столу ползёт иней. Тонкой дорожкой. Мимо тарелок. Мимо кабачка. Прямо к яйцу.<br><br>Подснежники на скорлупе белеют. Один за другим. Как будто их заморозили.'],next:'f2'},
  f2:{img:YT2,card:'<div class="card chat"><div class="top">Коллега<small>сейчас</small></div><div class="msg">Мы с начальницей придём 31-го пораньше. Поможем. 😘</div></div>',text:['Тихо пиликает телефон. Ксюша не просыпается. На экране — СМС от контакта «Коллега».'],next:'f3'},
- f3:{img:YT2,veil:true,text:['Гаснет экран.'],next:'end'},
+ f3:{img:YT2,veil:true,text:['Гаснет экран.'],next:'list4'},
  end:{table:true,end:true,html:'<div style="font-family:Cormorant Garamond,serif;font-weight:700;font-size:25px;color:#E9C98E;text-align:center">Урок — 22 декабря (тарифы ПРО и Тема)<br>Часть восьмая — 23 декабря</div><button class="btn" id="openlist" style="margin-top:10px;text-align:center">🧺 Мой список продуктов</button><button class="btn" id="tofair" style="margin-top:8px;text-align:center">🛷 На дачу — сыграть ещё</button><a class="btn" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="https://xplanet.club/chat/tema-lenivaya-hozyayka" target="_blank" rel="noopener">💬 Обсудить в чате темы</a><button class="btn" id="savelink" style="margin-top:8px;text-align:center">🔗 Сохранить прогресс ссылкой</button><a class="btn" id="tobook" style="margin-top:8px;text-align:center;text-decoration:none;display:block" href="#">📖 К оглавлению книги</a><div style="text-align:center;color:#BFAFA3;font-size:14px;margin-top:4px">Ленивая хозяйка 2.0 · Клуб Планета X</div>'}
 };
 
