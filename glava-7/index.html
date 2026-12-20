@@ -804,7 +804,7 @@ function listScene(c){
    '<ul>'+LIST4.items.map(function(i){return '<li><b>'+i[0]+'</b>'+(i[1]?' — '+i[1]:'')+(i[2]?'<small>'+i[2]+'</small>':'')+'</li>'}).join('')+'</ul>'+
    '<div class="sig">'+LIST4.sign+'</div><div class="pn">'+LIST4.note+'. Все шаги — в уроке.</div></div>'+
    '<button class="btn main" id="psave">Сохранить картинкой</button><button class="btn" id="pcopy" style="margin-top:8px;text-align:center">Скопировать текстом</button>'+
-   '<button class="btn" id="pnext" style="margin-top:8px;text-align:center">Дальше ▸</button>','img/shef-7.webp');
+   '<button class="btn main" id="pnext" style="margin-top:14px;text-align:center">Когда урок и часть восьмая? ▸</button>','img/shef-7.webp');
   $('pnext').onclick=function(){go(S.done?'end':c.next)};
   var txt=LIST4.title+' ('+LIST4.sub+'):\n'+LIST4.items.map(function(i){return '— '+i[0]+(i[1]?' — '+i[1]:'')+(i[2]?' ('+i[2]+')':'')}).join('\n')+'\n'+LIST4.note;
   $('pcopy').onclick=function(){function ok(){toast('Список скопирован')}
