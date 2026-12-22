@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Зажги ёлку</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html{height:100%;overflow:hidden}
+body{margin:0;height:100%;overflow-y:scroll;overscroll-behavior:none;background:#0b1626;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:manipulation}
+#wrap{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*768/1376));aspect-ratio:768/1376;overflow:hidden;background:#0b1626}
+#fon{position:absolute;inset:0;background:url(elka-fon.jpg) center/cover;filter:brightness(.6);transition:filter 1.4s}
+#svet{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;background:radial-gradient(circle at 50% 42%,rgba(255,190,80,.6),rgba(232,140,50,.28) 50%,rgba(120,60,20,.2))}
+#wrap.win #fon{filter:brightness(1.25) saturate(1.2)}#wrap.win #svet{opacity:1}
+.hud{position:absolute;left:3%;right:3%;top:1.5%;display:flex;justify-content:space-between;align-items:center;gap:2%;z-index:5}
+.pill{background:rgba(253,248,243,.94);color:#3A1E0E;border-radius:999px;padding:.45em .9em;font-weight:700;font-size:clamp(12px,3.6vmin,17px);border:0;font-family:inherit}
+#msg{position:absolute;left:5%;right:5%;top:7.5%;background:rgba(253,248,243,.95);color:#3A1E0E;border-radius:14px;padding:.6em .9em;font-size:clamp(13px,3.8vmin,18px);line-height:1.3;min-height:2.8em;z-index:5}
+#msg b{color:#C84A2A}
+#grid{position:absolute;left:5%;width:90%;top:25%;aspect-ratio:1/1;display:grid;touch-action:manipulation}
+.c{position:relative;border:0;padding:0;margin:0;background:rgba(6,20,36,.62);outline:1px solid rgba(160,200,190,.16);cursor:pointer}
+.c svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .16s ease-out;overflow:visible}
+.w{stroke:#5d7480;stroke-width:9;stroke-linecap:round;fill:none}
+.on .w{stroke:#FFC654;filter:drop-shadow(0 0 5px #ff9d2e)}
+.bulb{fill:#48606c;stroke:#7d929c;stroke-width:3}
+.on .bulb{fill:#FFF0B8;stroke:#FFB43A;filter:drop-shadow(0 0 9px #ffc24d)}
+.src{fill:#E85D3A;stroke:#FDF8F3;stroke-width:4}
+#hint{position:absolute;left:50%;top:86.5%;transform:translateX(-50%);z-index:5;background:#E85D3A;color:#fff;padding:.6em 1.4em;font-size:clamp(14px,4vmin,19px);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#hint:disabled{opacity:.45}
+.c.fix{animation:fix .7s}@keyframes fix{0%,100%{background:rgba(6,20,36,.62)}40%{background:rgba(255,198,84,.55)}}
+#left{position:absolute;left:0;right:0;top:79.5%;text-align:center;color:#FDF8F3;font-weight:700;font-size:clamp(13px,3.8vmin,18px);text-shadow:0 1px 4px #000}
+#ov{position:absolute;inset:0;background:rgba(8,18,32,.66);display:flex;align-items:center;justify-content:center;z-index:60}
+#ov .card{width:86%;background:#FDF8F3;color:#2D2A26;border-radius:18px;padding:1.2em 1.1em;font-size:clamp(14px,4vmin,18px);line-height:1.4}
+#ov h2{margin:0 0 .4em;color:#C84A2A;font-size:1.3em}
+#ov button{display:block;width:100%;margin-top:.6em;background:#E85D3A;color:#fff;border:0;border-radius:12px;padding:.8em;font-size:1em;font-weight:700;font-family:inherit}
+#ov button[data-n="2"]{background:#C84A2A}#ov button[data-n="3"]{background:#8E2E16}
+a.bk{color:#8A4A22;font-weight:600;text-decoration:none}
+</style></head><body><div style="height:calc(100% + 2px)"></div>
+<div id="wrap">
+ <div id="fon"></div><div id="svet"></div>
+ <div class="hud"><span class="pill" id="cnt">Поворотов: 0</span><button class="pill" id="rst">↺ заново</button><span class="pill" id="bst"></span></div>
+ <div id="msg"></div><div id="grid"></div><div id="left"></div><button class="pill" id="hint">💡 Подсказка</button>
+</div>
+<div id="ov"><div class="card"></div></div>
+<script>
+function keep1(){if(document.body.scrollTop<1)document.body.scrollTop=1}
+document.body.addEventListener('scroll',keep1,{passive:true});setTimeout(keep1,50);
+var KEY='lh2-kvest-p8',Q=location.search.indexOf('proba')>=0?'?proba':'';
+// стороны: 1 вверх, 2 вправо, 4 вниз, 8 влево
+var LV={1:5,2:6,3:7},N=5,LVL=1,A=[],T0=[],rot=[],src=0,moves=0,min=0,run=false,hinted=false,el=[],timer=0,SOL=[],hints=0;
+var $=function(i){return document.getElementById(i)},grid=$('grid');
+function r1(m){return ((m<<1)|(m>>3))&15}
+function rN(m,k){for(k&=3;k--;)m=r1(m);return m}
+function nb(i,d){var r=i/N|0,c=i%N;if(d===1)return r?i-N:-1;if(d===2)return c<N-1?i+1:-1;if(d===4)return r<N-1?i+N:-1;return c?i-1:-1}
+function opp(d){return d===1?4:d===4?1:d===2?8:2}
+// поле строим от готового решения: дерево проводов от розетки через все клетки, потом поворачиваем отрезки
+function build(){var i,S=[],m=[],seen=[];for(i=0;i<N*N;i++){m.push(0);seen.push(0)}
+ src=(N>>1)*N+(N>>1);S=[src];seen[src]=1;
+ while(S.length){var k=Math.random()<.6?S.length-1:Math.random()*S.length|0,x=S[k],o=[1,2,4,8].filter(function(d){var y=nb(x,d);return y>=0&&!seen[y]});
+  if(!o.length||bits(m[x])===3){S.splice(k,1);continue}
+  var d=o[Math.random()*o.length|0],y=nb(x,d);m[x]|=d;m[y]|=opp(d);seen[y]=1;S.push(y)}
+ return seen.every(Boolean)?m:build()}
+function bits(m){return (m&1)+(m>>1&1)+(m>>2&1)+(m>>3&1)}
+function need(s,t){for(var k=0;k<4;k++)if(rN(s,k)===t)return k;return 0}
+function setup(n){LVL=n;N=LV[n];var sol=build();SOL=sol;do{min=0;T0=sol.map(function(m){var s=rN(m,Math.random()*4|0);min+=need(s,m);return s})}while(min<N*N*.8);reset()}
+function reset(){A=T0.slice();rot=A.map(function(){return 0});moves=0;hints=0;hinted=false;$('wrap').className='';draw();upd()}
+function draw(){grid.innerHTML='';el=[];grid.style.gridTemplateColumns='repeat('+N+',1fr)';
+ A.forEach(function(m,i){var b=document.createElement('button');b.className='c';b.setAttribute('aria-label','отрезок '+(i+1));
+  var p='';if(m&1)p+='M50 50V0';if(m&2)p+='M50 50H100';if(m&4)p+='M50 50V100';if(m&8)p+='M50 50H0';
+  var c=i===src?'<rect class="src" x="29" y="29" width="42" height="42" rx="10"/><path d="M53 34L41 53H50L47 66L60 47H51Z" fill="#fff"/>':bits(m)===1?'<circle class="bulb" cx="50" cy="50" r="21"/>':'';
+  b.innerHTML='<svg viewBox="0 0 100 100"><path class="w" d="'+p+'"/>'+c+'</svg>';
+  b.onclick=function(){turn(i)};grid.appendChild(b);el.push(b)})}
+function lit(){var s={},q=[src];s[src]=1;while(q.length){var x=q.pop();[1,2,4,8].forEach(function(d){var y=nb(x,d);if((A[x]&d)&&y>=0&&(A[y]&opp(d))&&!s[y]){s[y]=1;q.push(y)}})}return s}
+function upd(){var s=lit(),all=0,on=0,k=0;A.forEach(function(m,i){el[i].classList.toggle('on',!!s[i]);if(s[i])k++;if(bits(m)===1&&i!==src){all++;if(s[i])on++}});
+ $('cnt').textContent='Поворотов: '+moves;$('left').textContent='Горит лампочек: '+on+' из '+all;
+ var b=best();$('bst').textContent=b?'рекорд — '+b:'поле '+N+'×'+N;return k===N*N}
+function turn(i){if(!run)return;A[i]=r1(A[i]);rot[i]++;el[i].firstChild.style.transform='rotate('+rot[i]*90+'deg)';moves++;
+ if(upd()){win();return}
+ if(!hinted&&moves>=N*N){hinted=true;$('msg').innerHTML='Застряла? Жми <b>«💡 Подсказка»</b> внизу: она поставит на место один кусочек.'}}
+function hint(){if(!run)return;var s=lit(),c=[],i;for(i=0;i<N*N;i++)if(need(A[i],SOL[i]))c.push(i);if(!c.length)return;
+ var near=c.filter(function(i){return [1,2,4,8].some(function(d){var y=nb(i,d);return y>=0&&s[y]})}),pick=(near.length?near:c),x=pick[Math.random()*pick.length|0],k=need(A[x],SOL[x]);
+ A[x]=SOL[x];rot[x]+=k;moves+=k;hints++;el[x].firstChild.style.transform='rotate('+rot[x]*90+'deg)';el[x].classList.remove('fix');void el[x].offsetWidth;el[x].classList.add('fix');
+ $('msg').innerHTML='Подсказка поставила на место один кусочек. Он мигнул.';if(upd())win()}
+function st(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return{}}}
+function best(){return (st().best||{})['elka'+LVL]}
+function save(f){try{var S=st();S.keys=S.keys||{};S.best=S.best||{};f(S);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function out(scene,won){save(function(S){if(won){S.elReplay=!!S.keys.elka;S.keys.elka=true;S.elkaLevel=LVL}S.scene=scene});
+ if(window.parent!==window)parent.postMessage({t:'elka',scene:scene},'*');else location.href='./index.html'+Q}
+function win(){run=false;save(function(S){var k='elka'+LVL;if(!S.best[k]||moves<S.best[k])S.best[k]=moves});$('wrap').className='win';$('msg').innerHTML='<b>Горит! До самой макушки!</b>';
+ clearTimeout(timer);timer=setTimeout(function(){var o=$('ov');o.style.display='flex';o.firstChild.innerHTML='<h2>Горит! До самой макушки!</h2>Поворотов: '+moves+(hints?', подсказок: '+hints:'')+'. Можно уложиться в '+min+'.<button id="go">Дальше ▸</button><p style="text-align:center;margin:.9em 0 0"><a class="bk" href="#" id="re">Ещё одну ёлку?</a></p>';
+  $('go').onclick=function(){out('elka_ok',true)};$('re').onclick=function(e){e.preventDefault();menu()}},1500)}
+function menu(){var o=$('ov');run=false;o.style.display='flex';o.firstChild.innerHTML='<h2>Зажги ёлку</h2>Свет погас во всём универмаге. Проведи ток от <b>розетки</b> ко всем лампочкам.<br><br>Касание поворачивает кусочек гирлянды. Ни один провод не должен остаться оборванным.<br><br>Застряла — жми «💡 Подсказка»: она поставит на место один кусочек.<button data-n="1">Лёгкий · 5×5</button><button data-n="2">Средний · 6×6</button><button data-n="3">Трудный · 7×7</button><p style="text-align:center;margin:.9em 0 0"><a class="bk" href="#" id="bk">‹ вернуться к истории</a></p>';
+ [].forEach.call(o.querySelectorAll('button'),function(b){b.onclick=function(){o.style.display='none';setup(+b.dataset.n);run=true;$('msg').textContent='Касайся кусочков гирлянды: они поворачиваются. Светятся те, до которых дошёл ток. Начни с краёв: там у провода меньше вариантов.'}});
+ $('bk').onclick=function(e){e.preventDefault();out('g_elka',false)}}
+$('rst').onclick=function(){if(run)reset()};$('hint').onclick=hint;
+setup(1);menu();
+</script></body></html>
